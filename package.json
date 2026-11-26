@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "dotenv": "^18.0.10",
     "openai": "^7.65.0"
   }
 }

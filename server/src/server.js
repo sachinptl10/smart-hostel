@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const roomRoutes = require('./routes/roomRoutes');
+const assetRoutes = require('./routes/assetRoutes');
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/rooms', roomRoutes);
+app.use('/api/assets', assetRoutes);
 
 // 404 Handler
 app.use((req, res) => {

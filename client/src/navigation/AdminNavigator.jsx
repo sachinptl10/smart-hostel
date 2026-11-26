@@ -5,12 +5,14 @@ import { colors } from '../theme/colors';
 
 import AdminDashboardPlaceholder from '../modules/admin/AdminDashboardPlaceholder';
 import RoomManagementScreen from '../modules/rooms/screens/RoomManagementScreen';
+import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
 
 const Tab = createBottomTabNavigator();
 
 const TAB_ICONS = {
   Overview: { active: 'grid', inactive: 'grid-outline' },
   Rooms: { active: 'bed', inactive: 'bed-outline' },
+  Assets: { active: 'cube', inactive: 'cube-outline' },
 };
 
 const AdminNavigator = () => {
@@ -48,6 +50,7 @@ const AdminNavigator = () => {
     >
       <Tab.Screen name="Overview" component={AdminDashboardPlaceholder} />
       <Tab.Screen name="Rooms" component={RoomManagementScreen} />
+      <Tab.Screen name="Assets" component={AssetManagementScreen} />
     </Tab.Navigator>
   );
 };

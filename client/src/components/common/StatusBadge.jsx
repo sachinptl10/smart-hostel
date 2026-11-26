@@ -28,6 +28,17 @@ const STATUS_MAP = {
   // Room status
   Available: { bg: colors.successLight, text: '#047857' },
   Full: { bg: colors.accentLight, text: colors.accent },
+
+  // Asset conditions & working statuses
+  Working: { bg: colors.successLight, text: '#047857' },
+  'Not Working': { bg: colors.dangerLight, text: '#B91C1C' },
+  'Under Repair': { bg: colors.warningLight, text: '#B45309' },
+  Retired: { bg: '#F1F5F9', text: '#64748B' },
+  New: { bg: colors.infoLight, text: '#0E7490' },
+  Good: { bg: colors.successLight, text: '#047857' },
+  Fair: { bg: colors.warningLight, text: '#B45309' },
+  Damaged: { bg: colors.dangerLight, text: '#B91C1C' },
+  Replaced: { bg: '#EDE9FE', text: '#6D28D9' },
 };
 
 const StatusBadge = ({ label, style }) => {

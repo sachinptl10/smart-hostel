@@ -8,12 +8,14 @@ import RoomDetailsScreen from '../modules/student/screens/RoomDetailsScreen';
 import MessNoticesScreen from '../modules/student/screens/MessNoticesScreen';
 import ExpensesComplaintsScreen from '../modules/student/screens/ExpensesComplaintsScreen';
 import StudentProfileScreen from '../modules/student/screens/StudentProfileScreen';
+import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
 
 const Tab = createBottomTabNavigator();
 
 const TAB_ICONS = {
   Home: { active: 'home', inactive: 'home-outline' },
   Room: { active: 'bed', inactive: 'bed-outline' },
+  Assets: { active: 'cube', inactive: 'cube-outline' },
   'Mess & News': { active: 'restaurant', inactive: 'restaurant-outline' },
   'Dues & Help': { active: 'wallet', inactive: 'wallet-outline' },
   Profile: { active: 'person', inactive: 'person-outline' },
@@ -54,6 +56,7 @@ const StudentNavigator = () => {
     >
       <Tab.Screen name="Home" component={StudentOverviewScreen} />
       <Tab.Screen name="Room" component={RoomDetailsScreen} />
+      <Tab.Screen name="Assets" component={AssetManagementScreen} />
       <Tab.Screen name="Mess & News" component={MessNoticesScreen} />
       <Tab.Screen name="Dues & Help" component={ExpensesComplaintsScreen} />
       <Tab.Screen name="Profile" component={StudentProfileScreen} />

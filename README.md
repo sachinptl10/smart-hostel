@@ -119,7 +119,7 @@ npx expo start
 - [x] **Module 1: Authentication** (Login, Register, Role-based Auth)
 - [x] **Module 2: Student Dashboard** (Profile, Room, Roommates, Mess Menu, Notices, Expenses, Complaints)
 - [x] **Module 3: Room Management** (Add, Allocate, Capacity, Occupancy)
-- [ ] **Module 4: Hostel Asset Management** (Inventory, Condition, Warranty, Replacement Logs)
+- [x] **Module 4: Hostel Asset Management** (Inventory, Condition, Warranty, Replacement Logs)
 - [ ] **Module 5: Complaint Management** (Register, Photos, Staff Assignment, Status Tracking)
 - [ ] **Module 6: Mess Management** (Daily & Weekly Menus, Expenses, Feedback)
 - [ ] **Module 7: Expense Management** (Hostel Fees, Mess, Electricity, Maintenance)
