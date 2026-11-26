@@ -1,16 +1,32 @@
 import axios from 'axios';
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Base URL configuration:
-// - Android emulator uses 10.0.2.2 to access host machine
-// - iOS simulator or Web uses localhost
-// - You can change this to your LAN IP (e.g. http://192.168.1.X:5000/api) for testing on a real phone
-export const BASE_API_URL = Platform.select({
-  android: 'http://10.0.2.2:5000/api',
-  ios: 'http://localhost:5000/api',
-  default: 'http://localhost:5000/api',
-});
+// Dynamically resolve the laptop's LAN IP when running in Expo Go on a physical phone
+const getApiBaseUrl = () => {
+  if (Platform.OS === 'web') {
+    return 'http://localhost:5000/api';
+  }
+
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    Constants.manifest2?.extra?.expoGo?.debuggerHost ||
+    Constants.manifest?.debuggerHost;
+
+  if (hostUri) {
+    const lanIp = hostUri.split(':')[0];
+    return `http://${lanIp}:5000/api`;
+  }
+
+  return Platform.select({
+    android: 'http://192.168.1.238:5000/api',
+    ios: 'http://192.168.1.238:5000/api',
+    default: 'http://localhost:5000/api',
+  });
+};
+
+export const BASE_API_URL = getApiBaseUrl();
 
 const axiosInstance = axios.create({
   baseURL: BASE_API_URL,
