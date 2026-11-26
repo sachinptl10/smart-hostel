@@ -1,0 +1,56 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { colors, typography } from '../../theme/colors';
+
+const STATUS_MAP = {
+  // Expense statuses
+  Paid: { bg: colors.successLight, text: '#047857' },
+  Pending: { bg: colors.warningLight, text: '#B45309' },
+  Overdue: { bg: colors.dangerLight, text: '#B91C1C' },
+
+  // Complaint statuses
+  Resolved: { bg: colors.successLight, text: '#047857' },
+  Assigned: { bg: colors.infoLight, text: '#0E7490' },
+  'In Progress': { bg: '#EDE9FE', text: '#6D28D9' },
+
+  // Notice categories
+  Urgent: { bg: colors.dangerLight, text: '#B91C1C' },
+  Maintenance: { bg: colors.warningLight, text: '#B45309' },
+  Mess: { bg: colors.successLight, text: '#047857' },
+  General: { bg: colors.accentLight, text: colors.accent },
+  Event: { bg: '#FCE7F3', text: '#BE185D' },
+
+  // Priorities
+  High: { bg: colors.dangerLight, text: '#B91C1C' },
+  Medium: { bg: colors.warningLight, text: '#B45309' },
+  Low: { bg: colors.successLight, text: '#047857' },
+
+  // Room status
+  Available: { bg: colors.successLight, text: '#047857' },
+  Full: { bg: colors.accentLight, text: colors.accent },
+};
+
+const StatusBadge = ({ label, style }) => {
+  const palette = STATUS_MAP[label] || { bg: '#F1F5F9', text: colors.textSecondary };
+
+  return (
+    <View style={[styles.badge, { backgroundColor: palette.bg }, style]}>
+      <Text style={[styles.badgeText, { color: palette.text }]}>{label}</Text>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+  },
+  badgeText: {
+    fontSize: typography.fontSizes.xs,
+    fontWeight: typography.fontWeights.semibold,
+  },
+});
+
+export default StatusBadge;

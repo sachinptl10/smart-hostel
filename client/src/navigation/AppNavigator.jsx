@@ -8,7 +8,7 @@ import { colors } from '../theme/colors';
 
 // Navigators & Screens
 import AuthNavigator from './AuthNavigator';
-import StudentDashboardPlaceholder from '../modules/student/StudentDashboardPlaceholder';
+import StudentNavigator from './StudentNavigator';
 import AdminDashboardPlaceholder from '../modules/admin/AdminDashboardPlaceholder';
 import MaintenanceDashboardPlaceholder from '../modules/maintenance/MaintenanceDashboardPlaceholder';
 
@@ -49,7 +49,7 @@ const AppNavigator = () => {
         ) : (
           <Stack.Screen
             name="StudentRoot"
-            component={StudentDashboardPlaceholder}
+            component={StudentNavigator}
           />
         )}
       </Stack.Navigator>

@@ -117,7 +117,7 @@ npx expo start
 ## 📋 Implementation Roadmap
 
 - [x] **Module 1: Authentication** (Login, Register, Role-based Auth)
-- [ ] **Module 2: Student Dashboard** (Profile, Room, Roommates, Mess Menu, Notices, Expenses, Complaints)
+- [x] **Module 2: Student Dashboard** (Profile, Room, Roommates, Mess Menu, Notices, Expenses, Complaints)
 - [ ] **Module 3: Room Management** (Add, Allocate, Capacity, Occupancy)
 - [ ] **Module 4: Hostel Asset Management** (Inventory, Condition, Warranty, Replacement Logs)
 - [ ] **Module 5: Complaint Management** (Register, Photos, Staff Assignment, Status Tracking)

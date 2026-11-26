@@ -5,6 +5,7 @@ const connectDB = require('./config/db');
 
 // Route imports
 const authRoutes = require('./routes/authRoutes');
+const studentRoutes = require('./routes/studentRoutes');
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.get('/api/health', (req, res) => {
 
 // Mount Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/student', studentRoutes);
 
 // 404 Handler
 app.use((req, res) => {
