@@ -9,7 +9,7 @@ import { colors } from '../theme/colors';
 // Navigators & Screens
 import AuthNavigator from './AuthNavigator';
 import StudentNavigator from './StudentNavigator';
-import AdminDashboardPlaceholder from '../modules/admin/AdminDashboardPlaceholder';
+import AdminNavigator from './AdminNavigator';
 import MaintenanceDashboardPlaceholder from '../modules/maintenance/MaintenanceDashboardPlaceholder';
 
 const Stack = createNativeStackNavigator();
@@ -40,7 +40,7 @@ const AppNavigator = () => {
         {!isAuthenticated ? (
           <Stack.Screen name="Auth" component={AuthNavigator} />
         ) : role === 'admin' ? (
-          <Stack.Screen name="AdminRoot" component={AdminDashboardPlaceholder} />
+          <Stack.Screen name="AdminRoot" component={AdminNavigator} />
         ) : role === 'maintenance' ? (
           <Stack.Screen
             name="MaintenanceRoot"

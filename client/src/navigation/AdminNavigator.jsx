@@ -1,0 +1,55 @@
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../theme/colors';
+
+import AdminDashboardPlaceholder from '../modules/admin/AdminDashboardPlaceholder';
+import RoomManagementScreen from '../modules/rooms/screens/RoomManagementScreen';
+
+const Tab = createBottomTabNavigator();
+
+const TAB_ICONS = {
+  Overview: { active: 'grid', inactive: 'grid-outline' },
+  Rooms: { active: 'bed', inactive: 'bed-outline' },
+};
+
+const AdminNavigator = () => {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: colors.roleAdmin,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: 62,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+        },
+        tabBarIcon: ({ focused, color, size }) => {
+          const iconSet = TAB_ICONS[route.name] || {
+            active: 'ellipse',
+            inactive: 'ellipse-outline',
+          };
+          return (
+            <Ionicons
+              name={focused ? iconSet.active : iconSet.inactive}
+              size={size}
+              color={color}
+            />
+          );
+        },
+      })}
+    >
+      <Tab.Screen name="Overview" component={AdminDashboardPlaceholder} />
+      <Tab.Screen name="Rooms" component={RoomManagementScreen} />
+    </Tab.Navigator>
+  );
+};
+
+export default AdminNavigator;
