@@ -13,6 +13,8 @@ import { colors, typography } from '../../../theme/colors';
 import { fetchStudentDashboard } from '../../../store/slices/studentSlice';
 import Card from '../../../components/common/Card';
 import StatusBadge from '../../../components/common/StatusBadge';
+import CustomButton from '../../../components/common/CustomButton';
+import RegisterComplaintModal from '../../complaints/components/RegisterComplaintModal';
 
 const ExpensesComplaintsScreen = () => {
   const dispatch = useDispatch();
@@ -21,6 +23,7 @@ const ExpensesComplaintsScreen = () => {
   );
 
   const [activeTab, setActiveTab] = useState('expenses'); // 'expenses' | 'complaints'
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   return (
     <ScrollView
@@ -129,46 +132,63 @@ const ExpensesComplaintsScreen = () => {
             <Text style={styles.emptyText}>No monthly expenses recorded yet.</Text>
           </Card>
         )
-      ) : complaints.length > 0 ? (
-        complaints.map((comp) => (
-          <Card key={comp._id} style={styles.card}>
-            <View style={styles.cardTopRow}>
-              <StatusBadge label={comp.status} />
-              <StatusBadge label={comp.priority} />
-            </View>
-
-            <Text style={styles.compTitle}>{comp.title}</Text>
-            <Text style={styles.compDesc}>{comp.description}</Text>
-
-            <View style={styles.compFooter}>
-              <Text style={styles.compMeta}>
-                Category: {comp.category} • Room {comp.roomNumber}
-              </Text>
-              <Text style={styles.compDate}>
-                {new Date(comp.createdAt).toLocaleDateString()}
-              </Text>
-            </View>
-
-            {comp.assignedTo ? (
-              <View style={styles.assignedBox}>
-                <Ionicons
-                  name="person-outline"
-                  size={14}
-                  color={colors.primaryLight}
-                />
-                <Text style={styles.assignedText}>
-                  Assigned to {comp.assignedTo.name} (
-                  {comp.assignedTo.specialization || 'Maintenance'})
-                </Text>
-              </View>
-            ) : null}
-          </Card>
-        ))
       ) : (
-        <Card>
-          <Text style={styles.emptyText}>No complaint history found.</Text>
-        </Card>
+        <View>
+          <CustomButton
+            title="Register New Complaint"
+            iconName="add-circle-outline"
+            onPress={() => setIsRegisterOpen(true)}
+            style={{ marginBottom: 12 }}
+          />
+          {complaints.length > 0 ? (
+            complaints.map((comp) => (
+              <Card key={comp._id} style={styles.card}>
+                <View style={styles.cardTopRow}>
+                  <StatusBadge label={comp.status} />
+                  <StatusBadge label={comp.priority} />
+                </View>
+
+                <Text style={styles.compTitle}>{comp.title}</Text>
+                <Text style={styles.compDesc}>{comp.description}</Text>
+
+                <View style={styles.compFooter}>
+                  <Text style={styles.compMeta}>
+                    Category: {comp.category} • Room {comp.roomNumber}
+                  </Text>
+                  <Text style={styles.compDate}>
+                    {comp.photos?.length > 0 ? `📷 ${comp.photos.length} • ` : ''}
+                    {new Date(comp.createdAt).toLocaleDateString()}
+                  </Text>
+                </View>
+
+                {comp.assignedTo ? (
+                  <View style={styles.assignedBox}>
+                    <Ionicons
+                      name="person-outline"
+                      size={14}
+                      color={colors.primaryLight}
+                    />
+                    <Text style={styles.assignedText}>
+                      Assigned to {comp.assignedTo.name} (
+                      {comp.assignedTo.specialization || 'Maintenance'})
+                    </Text>
+                  </View>
+                ) : null}
+              </Card>
+            ))
+          ) : (
+            <Card>
+              <Text style={styles.emptyText}>No complaint history found.</Text>
+            </Card>
+          )}
+        </View>
       )}
+
+      <RegisterComplaintModal
+        visible={isRegisterOpen}
+        onClose={() => setIsRegisterOpen(false)}
+        onSuccess={() => dispatch(fetchStudentDashboard())}
+      />
     </ScrollView>
   );
 };

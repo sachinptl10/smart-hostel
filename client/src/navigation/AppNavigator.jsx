@@ -10,7 +10,7 @@ import { colors } from '../theme/colors';
 import AuthNavigator from './AuthNavigator';
 import StudentNavigator from './StudentNavigator';
 import AdminNavigator from './AdminNavigator';
-import MaintenanceDashboardPlaceholder from '../modules/maintenance/MaintenanceDashboardPlaceholder';
+import MaintenanceNavigator from './MaintenanceNavigator';
 
 const Stack = createNativeStackNavigator();
 
@@ -44,7 +44,7 @@ const AppNavigator = () => {
         ) : role === 'maintenance' ? (
           <Stack.Screen
             name="MaintenanceRoot"
-            component={MaintenanceDashboardPlaceholder}
+            component={MaintenanceNavigator}
           />
         ) : (
           <Stack.Screen

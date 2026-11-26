@@ -47,6 +47,11 @@ const complaintSchema = new mongoose.Schema(
         type: String,
       },
     ],
+    resolutionNotes: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     resolvedAt: {
       type: Date,
       default: null,

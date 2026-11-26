@@ -6,6 +6,7 @@ import { colors } from '../theme/colors';
 import AdminDashboardPlaceholder from '../modules/admin/AdminDashboardPlaceholder';
 import RoomManagementScreen from '../modules/rooms/screens/RoomManagementScreen';
 import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
+import ComplaintManagementScreen from '../modules/complaints/screens/ComplaintManagementScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -13,6 +14,7 @@ const TAB_ICONS = {
   Overview: { active: 'grid', inactive: 'grid-outline' },
   Rooms: { active: 'bed', inactive: 'bed-outline' },
   Assets: { active: 'cube', inactive: 'cube-outline' },
+  Complaints: { active: 'alert-circle', inactive: 'alert-circle-outline' },
 };
 
 const AdminNavigator = () => {
@@ -51,6 +53,7 @@ const AdminNavigator = () => {
       <Tab.Screen name="Overview" component={AdminDashboardPlaceholder} />
       <Tab.Screen name="Rooms" component={RoomManagementScreen} />
       <Tab.Screen name="Assets" component={AssetManagementScreen} />
+      <Tab.Screen name="Complaints" component={ComplaintManagementScreen} />
     </Tab.Navigator>
   );
 };
