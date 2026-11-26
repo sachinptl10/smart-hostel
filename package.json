@@ -1,7 +1,12 @@
 {
-  "dependencies": {
-    "dotenv": "^18.0.10",
-    "expo": "^58.0.26",
-    "openai": "^7.65.0"
+  "name": "smart-hostel-management",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix client start",
+    "android": "npm --prefix client run android",
+    "ios": "npm --prefix client run ios",
+    "web": "npm --prefix client run web",
+    "server": "npm --prefix server start"
   }
 }
