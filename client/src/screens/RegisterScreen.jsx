@@ -7,6 +7,7 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Modal,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +16,7 @@ import { registerUser, clearAuthError, setSelectedRoleTab } from '../store/slice
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
 import RoleSelector from '../components/common/RoleSelector';
+import HoneycombLoader from '../components/common/HoneycombLoader';
 
 const SPECIALIZATIONS = [
   'Electrical',
@@ -328,6 +330,19 @@ const RegisterScreen = ({ navigation }) => {
           </View>
         </View>
       </ScrollView>
+
+      <Modal visible={isLoading} transparent animationType="fade">
+        <View style={styles.loadingOverlay}>
+          <View style={styles.loadingCard}>
+            <HoneycombLoader
+              size={18}
+              color={colors.primaryLight}
+              label="Creating your account..."
+              labelColor={colors.textPrimary}
+            />
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 };
@@ -451,6 +466,22 @@ const styles = StyleSheet.create({
     color: colors.primaryLight,
     fontSize: typography.fontSizes.sm,
     fontWeight: typography.fontWeights.bold,
+  },
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  loadingCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    paddingVertical: 26,
+    paddingHorizontal: 28,
+    alignItems: 'center',
+    width: '80%',
+    maxWidth: 280,
   },
 });
 

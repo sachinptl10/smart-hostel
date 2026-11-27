@@ -18,6 +18,7 @@ import { fetchAdminDashboard } from '../store/slices/adminSlice';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import SectionHeader from '../components/common/SectionHeader';
+import HoneycombLoader from '../components/common/HoneycombLoader';
 
 const AdminDashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
@@ -169,24 +170,34 @@ const AdminDashboardScreen = ({ navigation }) => {
 
         {/* 8 Core KPI Cards (2-Column Grid) */}
         <SectionHeader title="Hostel Overview" />
-        <View style={styles.kpiGrid}>
-          {kpiCards.map((kpi) => (
-            <TouchableOpacity
-              key={kpi.label}
-              style={[styles.kpiCard, SHADOWS.soft]}
-              onPress={() => navigation.navigate(kpi.route)}
-              activeOpacity={0.82}
-            >
-              <View style={[styles.kpiIconBox, { backgroundColor: kpi.bg }]}>
-                <Ionicons name={kpi.icon} size={20} color={kpi.color} />
-              </View>
-              <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
-                {kpi.value}
-              </Text>
-              <Text style={styles.kpiLabel}>{kpi.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        {isLoading && metrics.totalRooms === 0 ? (
+          <View style={styles.loaderBox}>
+            <HoneycombLoader
+              size={16}
+              color={colors.roleAdmin}
+              label="Loading hostel metrics..."
+            />
+          </View>
+        ) : (
+          <View style={styles.kpiGrid}>
+            {kpiCards.map((kpi) => (
+              <TouchableOpacity
+                key={kpi.label}
+                style={[styles.kpiCard, SHADOWS.soft]}
+                onPress={() => navigation.navigate(kpi.route)}
+                activeOpacity={0.82}
+              >
+                <View style={[styles.kpiIconBox, { backgroundColor: kpi.bg }]}>
+                  <Ionicons name={kpi.icon} size={20} color={kpi.color} />
+                </View>
+                <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
+                  {kpi.value}
+                </Text>
+                <Text style={styles.kpiLabel}>{kpi.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         {/* Damaged Assets Needing Replacement */}
         <SectionHeader
@@ -395,6 +406,11 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 13,
     paddingVertical: 8,
+  },
+  loaderBox: {
+    paddingVertical: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
