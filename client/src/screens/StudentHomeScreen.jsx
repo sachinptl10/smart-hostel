@@ -223,21 +223,31 @@ const StudentOverviewScreen = ({ navigation }) => {
                 icon="wallet-outline"
                 iconColor={isDuesPending ? theme.danger : theme.success}
                 iconBg={
-                  isDuesPending ? theme.dangerLight : theme.successLight
+                  isDuesPending
+                    ? 'rgba(239, 68, 68, 0.14)'
+                    : 'rgba(16, 185, 129, 0.14)'
                 }
                 value={
                   isDuesPending
                     ? `₹${dues.amount.toLocaleString()}`
-                    : 'Clear'
+                    : 'All clear'
                 }
                 valueColor={
                   isDuesPending ? theme.dangerText : theme.successText
                 }
                 label="Hostel Dues"
-                subLabel={isDuesPending ? 'Pending' : 'All Paid'}
+                pillText={isDuesPending ? 'Pay now' : 'All clear'}
+                pillBg={isDuesPending ? theme.danger : theme.success}
+                pillColor="#FFFFFF"
+                cardBg={
+                  isDuesPending ? theme.dangerLight : theme.successLight
+                }
+                cardBorder={isDuesPending ? theme.danger : theme.success}
+                flexWeight={1.25}
+                prominent
                 onPress={() => navigation.navigate('Dues')}
                 accessibilityLabel={`Hostel dues ${
-                  isDuesPending ? `${dues.amount} rupees pending` : 'clear'
+                  isDuesPending ? `${dues.amount} rupees pending, tap to pay now` : 'all clear'
                 }`}
               />
 
@@ -264,14 +274,11 @@ const StudentOverviewScreen = ({ navigation }) => {
             {/* Today's Mess Menu */}
             <SectionTitleRow
               title="Today's Mess Menu"
-              actionText="Full Week"
+              actionText="Weekly menu"
               onPressAction={() => navigation.navigate('Mess')}
             />
             {todayMenu ? (
-              <MessMenuCard
-                menu={todayMenu}
-                onPressFullMenu={() => navigation.navigate('Mess')}
-              />
+              <MessMenuCard menu={todayMenu} />
             ) : (
               <EmptyState
                 icon="restaurant-outline"

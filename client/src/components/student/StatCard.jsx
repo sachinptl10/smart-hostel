@@ -1,15 +1,8 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, SHADOWS } from '../../constants/spacing';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const StatCard = ({
   icon,
@@ -19,44 +12,42 @@ const StatCard = ({
   valueColor,
   label,
   subLabel,
+  pillText,
+  pillBg,
+  pillColor,
+  cardBg,
+  cardBorder,
+  flexWeight = 1,
+  prominent = false,
   onPress,
   accessibilityLabel,
 }) => {
   const theme = useThemeColors();
-  const scale = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
 
   return (
-    <AnimatedPressable
-      style={[
+    <Pressable
+      style={({ pressed }) => [
         styles.card,
         SHADOWS.soft,
-        animatedStyle,
         {
-          backgroundColor: theme.card,
-          borderColor: theme.border,
+          flex: flexWeight,
+          backgroundColor: cardBg || theme.card,
+          borderColor: cardBorder || theme.border,
+          borderWidth: prominent ? 1.5 : 1,
         },
+        pressed && styles.pressed,
       ]}
-      onPressIn={() => {
-        scale.value = withSpring(0.96, { damping: 14, stiffness: 260 });
-      }}
-      onPressOut={() => {
-        scale.value = withSpring(1, { damping: 14, stiffness: 260 });
-      }}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || `${label}: ${value}`}
     >
       <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
-        <Ionicons name={icon} size={20} color={iconColor} />
+        <Ionicons name={icon} size={19} color={iconColor} />
       </View>
 
       <Text
         style={[
-          styles.value,
+          prominent ? styles.prominentValue : styles.value,
           { color: valueColor || theme.textPrimary },
         ]}
         numberOfLines={1}
@@ -65,11 +56,25 @@ const StatCard = ({
         {value}
       </Text>
 
-      <Text style={[styles.label, { color: theme.textSecondary }]} numberOfLines={1}>
+      <Text
+        style={[styles.label, { color: theme.textSecondary }]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
 
-      {subLabel ? (
+      {pillText ? (
+        <View
+          style={[
+            styles.pill,
+            { backgroundColor: pillBg || theme.primary },
+          ]}
+        >
+          <Text style={[styles.pillText, { color: pillColor || '#FFFFFF' }]}>
+            {pillText}
+          </Text>
+        </View>
+      ) : subLabel ? (
         <Text
           style={[
             styles.subLabel,
@@ -80,31 +85,38 @@ const StatCard = ({
           {subLabel}
         </Text>
       ) : null}
-    </AnimatedPressable>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
-    minHeight: 112,
+    minHeight: 120,
     minWidth: 44,
     borderRadius: RADII.md,
-    borderWidth: 1,
-    padding: SPACING.sm,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.92,
+  },
   iconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SPACING.xs,
+    marginBottom: 6,
   },
   value: {
     fontSize: 16,
+    fontWeight: '700',
+  },
+  prominentValue: {
+    fontSize: 18,
     fontWeight: '700',
   },
   label: {
@@ -116,8 +128,18 @@ const styles = StyleSheet.create({
   subLabel: {
     fontSize: 10,
     fontWeight: '600',
-    marginTop: 2,
+    marginTop: 4,
     textAlign: 'center',
+  },
+  pill: {
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: RADII.pill,
+  },
+  pillText: {
+    fontSize: 10,
+    fontWeight: '700',
   },
 });
 

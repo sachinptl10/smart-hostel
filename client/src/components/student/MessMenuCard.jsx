@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -9,45 +9,75 @@ const MEALS = [
     key: 'breakfast',
     label: 'Breakfast',
     icon: 'sunny-outline',
-    timing: '7:30 AM – 9:30 AM',
+    timing: '7:30 – 9:30 AM',
+    startMin: 7 * 60 + 30,  // 450
+    endMin: 9 * 60 + 30,    // 570
   },
   {
     key: 'lunch',
     label: 'Lunch',
     icon: 'partly-sunny-outline',
-    timing: '12:30 PM – 2:30 PM',
+    timing: '12:30 – 2:30 PM',
+    startMin: 12 * 60 + 30, // 750
+    endMin: 14 * 60 + 30,   // 870
   },
   {
     key: 'snacks',
     label: 'Snacks',
     icon: 'cafe-outline',
-    timing: '5:00 PM – 6:00 PM',
+    timing: '5:00 – 6:00 PM',
+    startMin: 17 * 60,      // 1020
+    endMin: 18 * 60,        // 1080
   },
   {
     key: 'dinner',
     label: 'Dinner',
     icon: 'moon-outline',
-    timing: '8:00 PM – 10:00 PM',
+    timing: '8:00 – 9:30 PM',
+    startMin: 20 * 60,      // 1200
+    endMin: 21 * 60 + 30,   // 1290
   },
 ];
 
-const getCurrentMealKey = () => {
-  const hour = new Date().getHours();
-  if (hour < 10) return 'breakfast';
-  if (hour < 15) return 'lunch';
-  if (hour < 18) return 'snacks';
-  return 'dinner';
+export const mealStatus = (date = new Date()) => {
+  const nowMin = date.getHours() * 60 + date.getMinutes();
+
+  // Check if any meal is currently being served
+  const current = MEALS.find(
+    (m) => nowMin >= m.startMin && nowMin <= m.endMin
+  );
+
+  // Find the upcoming meal
+  const upcoming =
+    MEALS.find((m) => m.startMin > nowMin) || MEALS[0];
+
+  const statuses = {};
+  MEALS.forEach((m) => {
+    if (current && current.key === m.key) {
+      statuses[m.key] = 'Now';
+    } else if (!current && upcoming.key === m.key) {
+      statuses[m.key] = 'Next';
+    } else if (current && upcoming.key === m.key) {
+      statuses[m.key] = 'Next';
+    } else {
+      statuses[m.key] = null;
+    }
+  });
+
+  const defaultKey = current ? current.key : upcoming.key;
+  return { statuses, defaultKey };
 };
 
-const MessMenuCard = ({ menu, onPressFullMenu }) => {
+const MessMenuCard = ({ menu }) => {
   const theme = useThemeColors();
-  const currentMealKey = useMemo(() => getCurrentMealKey(), []);
-  const [selectedMealKey, setSelectedMealKey] = useState(currentMealKey);
+  const { statuses, defaultKey } = useMemo(() => mealStatus(), []);
+  const [selectedMealKey, setSelectedMealKey] = useState(defaultKey);
 
   if (!menu) return null;
 
   const selectedMeal =
     MEALS.find((m) => m.key === selectedMealKey) || MEALS[0];
+  const selectedBadge = statuses[selectedMeal.key];
   const mealItems = menu[selectedMeal.key] || 'Menu not updated';
 
   return (
@@ -58,42 +88,54 @@ const MessMenuCard = ({ menu, onPressFullMenu }) => {
         { backgroundColor: theme.card, borderColor: theme.border },
       ]}
     >
-      {/* Card Header */}
+      {/* Card Day Header (single link lives in SectionHeader above) */}
       <View style={styles.headerRow}>
         <View style={styles.dayRow}>
-          <Ionicons name="restaurant" size={18} color={theme.primary} />
+          <Ionicons name="restaurant" size={16} color={theme.primary} />
           <Text style={[styles.dayText, { color: theme.textPrimary }]}>
             {menu.dayOfWeek}
           </Text>
         </View>
 
-        {onPressFullMenu ? (
-          <TouchableOpacity
-            onPress={onPressFullMenu}
-            style={styles.linkBtn}
-            accessibilityRole="button"
-            accessibilityLabel="View full weekly mess menu"
+        {selectedBadge ? (
+          <View
+            style={[
+              styles.statusBadge,
+              {
+                backgroundColor:
+                  selectedBadge === 'Now'
+                    ? theme.successLight
+                    : theme.accentLight,
+              },
+            ]}
           >
-            <Text style={[styles.linkText, { color: theme.primary }]}>
-              Weekly Menu
+            <Text
+              style={[
+                styles.statusBadgeText,
+                {
+                  color:
+                    selectedBadge === 'Now'
+                      ? theme.successText
+                      : theme.primary,
+                },
+              ]}
+            >
+              {selectedBadge}
             </Text>
-          </TouchableOpacity>
+          </View>
         ) : null}
       </View>
 
-      {/* Horizontal Meal Chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipsScroll}
-      >
+      {/* All 4 Meal Chips in One Row */}
+      <View style={styles.chipsRow}>
         {MEALS.map((meal) => {
           const isSelected = meal.key === selectedMealKey;
-          const isNow = meal.key === currentMealKey;
+          const badge = statuses[meal.key];
+
           return (
-            <TouchableOpacity
+            <Pressable
               key={meal.key}
-              style={[
+              style={({ pressed }) => [
                 styles.mealChip,
                 {
                   backgroundColor: isSelected
@@ -101,39 +143,45 @@ const MessMenuCard = ({ menu, onPressFullMenu }) => {
                     : theme.surfaceAlt,
                   borderColor: isSelected ? theme.primary : theme.border,
                 },
+                pressed && styles.pressed,
               ]}
               onPress={() => setSelectedMealKey(meal.key)}
-              activeOpacity={0.8}
               accessibilityRole="button"
-              accessibilityLabel={`${meal.label} menu${isNow ? ', current meal' : ''}`}
+              accessibilityLabel={`${meal.label} menu${badge ? `, ${badge}` : ''}`}
             >
-              <Ionicons
-                name={meal.icon}
-                size={15}
-                color={isSelected ? '#FFFFFF' : theme.textSecondary}
-              />
               <Text
                 style={[
                   styles.mealChipText,
                   { color: isSelected ? '#FFFFFF' : theme.textSecondary },
                 ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
               >
                 {meal.label}
               </Text>
-              {isNow ? (
-                <View
+              {badge ? (
+                <Text
                   style={[
-                    styles.nowDot,
-                    { backgroundColor: isSelected ? '#FFFFFF' : theme.success },
+                    styles.miniBadge,
+                    {
+                      color: isSelected
+                        ? '#DBEAFE'
+                        : badge === 'Now'
+                        ? theme.successText
+                        : theme.primary,
+                    },
                   ]}
-                />
+                  numberOfLines={1}
+                >
+                  {badge}
+                </Text>
               ) : null}
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
 
-      {/* Active Meal Details */}
+      {/* Selected Meal Details */}
       <View
         style={[
           styles.detailBox,
@@ -180,36 +228,44 @@ const styles = StyleSheet.create({
   dayText: {
     ...TYPE_SCALE.subhead,
   },
-  linkBtn: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: SPACING.xs,
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: RADII.pill,
   },
-  linkText: {
-    fontSize: 13,
-    fontWeight: '600',
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
-  chipsScroll: {
-    gap: SPACING.xs,
-    paddingBottom: SPACING.sm,
+  chipsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: SPACING.sm,
   },
   mealChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flex: 1,
     minHeight: 44,
-    paddingHorizontal: SPACING.sm,
-    borderRadius: RADII.pill,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    borderRadius: RADII.sm,
     borderWidth: 1,
-    gap: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.9,
   },
   mealChipText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
+    textAlign: 'center',
   },
-  nowDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+  miniBadge: {
+    fontSize: 9,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    marginTop: 1,
   },
   detailBox: {
     borderRadius: RADII.sm,

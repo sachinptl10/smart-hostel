@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -33,14 +33,14 @@ const ComplaintCard = ({ complaint, onPress }) => {
   const palette = getStatusStyle(complaint?.status, theme);
 
   return (
-    <TouchableOpacity
-      style={[
+    <Pressable
+      style={({ pressed }) => [
         styles.card,
         SHADOWS.soft,
         { backgroundColor: theme.card, borderColor: theme.border },
+        pressed && { transform: [{ scale: 0.97 }], opacity: 0.92 },
       ]}
       onPress={() => onPress && onPress(complaint)}
-      activeOpacity={0.82}
       accessibilityRole="button"
       accessibilityLabel={`Complaint: ${complaint.title}, status ${complaint.status}`}
     >
@@ -68,7 +68,7 @@ const ComplaintCard = ({ complaint, onPress }) => {
           {complaint.date}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

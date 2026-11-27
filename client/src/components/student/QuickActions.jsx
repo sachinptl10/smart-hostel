@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -49,18 +49,18 @@ const QuickActions = ({ onActionPress }) => {
       </Text>
       <View style={styles.grid}>
         {ACTIONS.map((item) => (
-          <TouchableOpacity
+          <Pressable
             key={item.key}
-            style={[
+            style={({ pressed }) => [
               styles.actionCard,
               SHADOWS.soft,
               {
                 backgroundColor: theme.card,
                 borderColor: theme.border,
               },
+              pressed && styles.pressed,
             ]}
             onPress={() => onActionPress && onActionPress(item.key)}
-            activeOpacity={0.78}
             accessibilityRole="button"
             accessibilityLabel={item.label}
           >
@@ -70,15 +70,18 @@ const QuickActions = ({ onActionPress }) => {
                 { backgroundColor: theme.isDark ? item.bgDark : item.bgLight },
               ]}
             >
-              <Ionicons name={item.icon} size={22} color={item.color} />
+              <Ionicons name={item.icon} size={21} color={item.color} />
             </View>
-            <Text
-              style={[styles.actionLabel, { color: theme.textPrimary }]}
-              numberOfLines={2}
-            >
-              {item.label}
-            </Text>
-          </TouchableOpacity>
+
+            <View style={styles.labelSlot}>
+              <Text
+                style={[styles.actionLabel, { color: theme.textPrimary }]}
+                numberOfLines={2}
+              >
+                {item.label}
+              </Text>
+            </View>
+          </Pressable>
         ))}
       </View>
     </View>
@@ -100,14 +103,17 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
-    minHeight: 92,
+    height: 104,
     minWidth: 44,
     borderRadius: RADII.md,
     borderWidth: 1,
-    paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.xxs,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.92,
   },
   iconCircle: {
     width: 44,
@@ -116,6 +122,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SPACING.xs,
+  },
+  labelSlot: {
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   actionLabel: {
     fontSize: 11,

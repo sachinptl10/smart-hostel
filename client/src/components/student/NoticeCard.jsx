@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -9,17 +9,17 @@ const NoticeCard = ({ notice, onPress }) => {
   const isUrgent = notice?.priority === 'Urgent';
 
   return (
-    <TouchableOpacity
-      style={[
+    <Pressable
+      style={({ pressed }) => [
         styles.card,
         SHADOWS.soft,
         {
           backgroundColor: theme.card,
           borderColor: isUrgent ? theme.danger : theme.border,
         },
+        pressed && { transform: [{ scale: 0.97 }], opacity: 0.92 },
       ]}
       onPress={() => onPress && onPress(notice)}
-      activeOpacity={0.82}
       accessibilityRole="button"
       accessibilityLabel={`${notice.priority} notice: ${notice.title}, ${notice.date}`}
     >
@@ -72,7 +72,7 @@ const NoticeCard = ({ notice, onPress }) => {
       >
         {notice.content}
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

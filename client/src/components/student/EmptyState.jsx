@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -36,15 +36,18 @@ const EmptyState = ({
       </Text>
 
       {actionLabel && onActionPress ? (
-        <TouchableOpacity
-          style={[styles.actionBtn, { backgroundColor: theme.primary }]}
+        <Pressable
+          style={({ pressed }) => [
+            styles.actionBtn,
+            { backgroundColor: theme.primary },
+            pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+          ]}
           onPress={onActionPress}
-          activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
         >
           <Text style={styles.actionText}>{actionLabel}</Text>
-        </TouchableOpacity>
+        </Pressable>
       ) : null}
     </View>
   );
