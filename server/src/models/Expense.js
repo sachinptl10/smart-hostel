@@ -39,6 +39,20 @@ const expenseSchema = new mongoose.Schema(
     dueDate: {
       type: Date,
     },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
+    paymentMethod: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    notes: {
+      type: String,
+      default: '',
+      trim: true,
+    },
   },
   {
     timestamps: true,

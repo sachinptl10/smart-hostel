@@ -5,6 +5,7 @@ import roomReducer from './slices/roomSlice';
 import assetReducer from './slices/assetSlice';
 import complaintReducer from './slices/complaintSlice';
 import messReducer from './slices/messSlice';
+import expenseReducer from './slices/expenseSlice';
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     assets: assetReducer,
     complaints: complaintReducer,
     mess: messReducer,
+    expenses: expenseReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

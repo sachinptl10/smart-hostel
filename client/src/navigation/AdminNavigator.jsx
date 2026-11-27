@@ -8,6 +8,7 @@ import RoomManagementScreen from '../modules/rooms/screens/RoomManagementScreen'
 import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
 import ComplaintManagementScreen from '../modules/complaints/screens/ComplaintManagementScreen';
 import MessManagementScreen from '../modules/mess/screens/MessManagementScreen';
+import ExpenseManagementScreen from '../modules/expenses/screens/ExpenseManagementScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -17,6 +18,7 @@ const TAB_ICONS = {
   Assets: { active: 'cube', inactive: 'cube-outline' },
   Complaints: { active: 'alert-circle', inactive: 'alert-circle-outline' },
   Mess: { active: 'restaurant', inactive: 'restaurant-outline' },
+  Expenses: { active: 'wallet', inactive: 'wallet-outline' },
 };
 
 const AdminNavigator = () => {
@@ -57,6 +59,7 @@ const AdminNavigator = () => {
       <Tab.Screen name="Assets" component={AssetManagementScreen} />
       <Tab.Screen name="Complaints" component={ComplaintManagementScreen} />
       <Tab.Screen name="Mess" component={MessManagementScreen} />
+      <Tab.Screen name="Expenses" component={ExpenseManagementScreen} />
     </Tab.Navigator>
   );
 };
