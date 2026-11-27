@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
@@ -9,6 +10,7 @@ import AssetManagementScreen from '../modules/assets/screens/AssetManagementScre
 import ComplaintManagementScreen from '../modules/complaints/screens/ComplaintManagementScreen';
 import MessManagementScreen from '../modules/mess/screens/MessManagementScreen';
 import ExpenseManagementScreen from '../modules/expenses/screens/ExpenseManagementScreen';
+import NoticeBoardScreen from '../modules/notices/screens/NoticeBoardScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -19,9 +21,11 @@ const TAB_ICONS = {
   Complaints: { active: 'alert-circle', inactive: 'alert-circle-outline' },
   Mess: { active: 'restaurant', inactive: 'restaurant-outline' },
   Expenses: { active: 'wallet', inactive: 'wallet-outline' },
+  Notices: { active: 'notifications', inactive: 'notifications-outline' },
 };
 
 const AdminNavigator = () => {
+  const { unreadCount } = useSelector((state) => state.notices);
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -60,6 +64,13 @@ const AdminNavigator = () => {
       <Tab.Screen name="Complaints" component={ComplaintManagementScreen} />
       <Tab.Screen name="Mess" component={MessManagementScreen} />
       <Tab.Screen name="Expenses" component={ExpenseManagementScreen} />
+      <Tab.Screen
+        name="Notices"
+        component={NoticeBoardScreen}
+        options={{
+          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
+        }}
+      />
     </Tab.Navigator>
   );
 };

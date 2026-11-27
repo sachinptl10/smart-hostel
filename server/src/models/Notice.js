@@ -25,6 +25,17 @@ const noticeSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    targetAudience: {
+      type: String,
+      enum: ['All', 'Students', 'Maintenance'],
+      default: 'All',
+    },
+    readBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
   },
   {
     timestamps: true,

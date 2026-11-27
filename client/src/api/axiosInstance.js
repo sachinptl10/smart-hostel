@@ -20,8 +20,8 @@ const getApiBaseUrl = () => {
   }
 
   return Platform.select({
-    android: 'http://192.168.1.238:5000/api',
-    ios: 'http://192.168.1.238:5000/api',
+    android: 'http://192.168.1.189:5000/api',
+    ios: 'http://192.168.1.189:5000/api',
     default: 'http://localhost:5000/api',
   });
 };
