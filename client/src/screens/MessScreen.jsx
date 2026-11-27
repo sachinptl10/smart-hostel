@@ -23,6 +23,7 @@ import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
+import MealOptInCard from '../components/mess/MealOptInCard';
 
 const DAYS = [
   'Monday',
@@ -235,6 +236,8 @@ const MessManagementScreen = () => {
         {/* TAB 1: DAILY & WEEKLY MENU */}
         {activeTab === 'menu' ? (
           <View>
+            <MealOptInCard mode="admin" />
+
             {todayMenu ? (
               <View style={styles.todayBanner}>
                 <Ionicons name="today-outline" size={16} color={colors.primary} />

@@ -65,12 +65,48 @@ export const seedMessDataThunk = createAsyncThunk(
   }
 );
 
+export const fetchMealPreferences = createAsyncThunk(
+  'mess/fetchPreferences',
+  async (date, { rejectWithValue }) => {
+    try {
+      const response = await messApi.getMealPreferences(date);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const updateMealPreferenceThunk = createAsyncThunk(
+  'mess/updatePreference',
+  async ({ date, mealType, status, reason }, { dispatch, rejectWithValue }) => {
+    try {
+      const response = await messApi.updateMealPreference({
+        date,
+        mealType,
+        status,
+        reason,
+      });
+      await dispatch(fetchMealPreferences(date));
+      return response.preference;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const initialState = {
   todayMenu: null,
   weeklyMenu: [],
   messExpenses: [],
   feedbacks: [],
   averageRating: 0,
+  mealPreferences: {
+    date: '',
+    totalStudents: 0,
+    myPreferences: { Breakfast: 'Eating', Lunch: 'Eating', Dinner: 'Eating' },
+    headcounts: {},
+  },
   isLoading: false,
   isSubmitting: false,
   error: null,
@@ -137,6 +173,19 @@ const messSlice = createSlice({
       })
       .addCase(seedMessDataThunk.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchMealPreferences.fulfilled, (state, action) => {
+        state.mealPreferences = action.payload;
+      })
+      .addCase(updateMealPreferenceThunk.pending, (state) => {
+        state.isSubmitting = true;
+      })
+      .addCase(updateMealPreferenceThunk.fulfilled, (state) => {
+        state.isSubmitting = false;
+      })
+      .addCase(updateMealPreferenceThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
         state.error = action.payload;
       });
   },

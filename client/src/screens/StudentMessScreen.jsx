@@ -22,6 +22,7 @@ import {
 } from '../constants/messMenu';
 import { MOCK_NOTICES } from '../constants/mockData';
 import StatusBadge from '../components/common/StatusBadge';
+import MealOptInCard from '../components/mess/MealOptInCard';
 
 const DAYS = [
   { label: 'Mon', full: 'Monday', iso: '2026-11-23' },
@@ -213,6 +214,9 @@ const StudentMessScreen = ({ navigation }) => {
 
         {activeTab === 'mess' ? (
           <View>
+            {/* Meal Opt-In / Skip Tracking */}
+            <MealOptInCard mode="student" />
+
             {/* Day Picker Row */}
             <ScrollView
               horizontal

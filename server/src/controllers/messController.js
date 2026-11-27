@@ -1,6 +1,8 @@
 const MessMenu = require('../models/MessMenu');
 const MessExpense = require('../models/MessExpense');
 const MessFeedback = require('../models/MessFeedback');
+const MealPreference = require('../models/MealPreference');
+const User = require('../models/User');
 
 const ORDERED_DAYS = [
   'Monday',
@@ -277,10 +279,131 @@ const seedMessData = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Get meal opt-in/skip preferences & kitchen headcounts for a date
+ * @route   GET /api/mess/preferences?date=YYYY-MM-DD
+ * @access  Private
+ */
+const getMealPreferences = async (req, res) => {
+  try {
+    const todayLocal = new Date();
+    const fallbackDate = `${todayLocal.getFullYear()}-${String(
+      todayLocal.getMonth() + 1
+    ).padStart(2, '0')}-${String(todayLocal.getDate()).padStart(2, '0')}`;
+    const date = req.query.date || fallbackDate;
+
+    const totalStudents = await User.countDocuments({
+      role: 'student',
+      isActive: true,
+    });
+
+    const allPrefs = await MealPreference.find({ date }).populate(
+      'student',
+      'name roomNumber rollNumber'
+    );
+
+    const myPrefsDocs = allPrefs.filter(
+      (p) => p.student?._id?.toString() === req.user._id.toString()
+    );
+    const myPreferences = {
+      Breakfast: 'Eating',
+      Lunch: 'Eating',
+      Dinner: 'Eating',
+    };
+    myPrefsDocs.forEach((p) => {
+      myPreferences[p.mealType] = p.status;
+    });
+
+    const meals = ['Breakfast', 'Lunch', 'Dinner'];
+    const headcounts = {};
+    meals.forEach((meal) => {
+      const skipping = allPrefs.filter(
+        (p) => p.mealType === meal && p.status === 'Skipping'
+      );
+      const skippingCount = skipping.length;
+      const eatingCount = Math.max(0, totalStudents - skippingCount);
+      headcounts[meal] = {
+        totalStudents,
+        eatingCount,
+        skippingCount,
+        skippingStudents: skipping.map((s) => ({
+          id: s.student?._id,
+          name: s.student?.name,
+          roomNumber: s.student?.roomNumber,
+          reason: s.reason,
+        })),
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        date,
+        totalStudents,
+        myPreferences,
+        headcounts,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to load meal preferences',
+    });
+  }
+};
+
+/**
+ * @desc    Toggle Eating / Skipping preference for a meal on a date
+ * @route   PUT /api/mess/preferences
+ * @access  Private (Student, Admin)
+ */
+const updateMealPreference = async (req, res) => {
+  try {
+    const { date, mealType, status, reason = '' } = req.body;
+    if (!date || !['Breakfast', 'Lunch', 'Dinner'].includes(mealType)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid date and mealType (Breakfast, Lunch, Dinner) are required',
+      });
+    }
+    if (!['Eating', 'Skipping'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Status must be Eating or Skipping',
+      });
+    }
+
+    const pref = await MealPreference.findOneAndUpdate(
+      { student: req.user._id, date, mealType },
+      {
+        student: req.user._id,
+        date,
+        mealType,
+        status,
+        reason: reason.trim(),
+      },
+      { new: true, upsert: true, runValidators: true }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `${mealType} marked as ${status} for ${date}`,
+      preference: pref,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to update meal preference',
+    });
+  }
+};
+
 module.exports = {
   getMessOverview,
   upsertDayMenu,
   addMessExpense,
   submitFeedback,
   seedMessData,
+  getMealPreferences,
+  updateMealPreference,
 };
