@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { NavigationContainer } from '@react-navigation/native';
+import HoneycombLoader from '../components/common/HoneycombLoader';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from '../store/slices/authSlice';
@@ -41,11 +42,7 @@ const AppNavigator = () => {
           <Ionicons name="business" size={38} color="#FFFFFF" />
         </View>
         <Text style={styles.splashBrand}>Smart Hostel</Text>
-        <ActivityIndicator
-          size="large"
-          color="#FFFFFF"
-          style={{ marginTop: 22 }}
-        />
+        <HoneycombLoader size={16} color="#FFFFFF" style={{ marginTop: 20 }} />
         <Text style={styles.splashText}>Preparing your hostel portal...</Text>
       </LinearGradient>
     );

@@ -7,10 +7,10 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
   Modal,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import HoneycombLoader from '../components/common/HoneycombLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../constants/colors';
@@ -200,7 +200,7 @@ const LoginScreen = ({ navigation }) => {
       <Modal visible={isLoading} transparent animationType="fade">
         <View style={styles.loadingOverlay}>
           <View style={styles.loadingCard}>
-            <ActivityIndicator size="large" color={colors.primaryLight} />
+            <HoneycombLoader size={18} color={colors.primaryLight} />
             <Text style={styles.loadingTitle}>Signing you in...</Text>
             <Text style={styles.loadingSub}>
               Connecting to Smart Hostel portal
