@@ -20,6 +20,8 @@ import {
   allocateRoomThunk,
   deallocateRoomThunk,
   seedRoomsThunk,
+  fetchSwapRequests,
+  reviewSwapRequestThunk,
 } from '../store/slices/roomSlice';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
@@ -31,12 +33,13 @@ const ROOM_TYPES = ['Single', 'Double', 'Triple', 'AC Double'];
 
 const RoomManagementScreen = () => {
   const dispatch = useDispatch();
-  const { rooms, summary, students, isLoading, isSubmitting } = useSelector(
-    (state) => state.rooms
-  );
+  const { rooms, swapRequests, summary, students, isLoading, isSubmitting } =
+    useSelector((state) => state.rooms);
 
+  const [activeSection, setActiveSection] = useState('rooms'); // 'rooms' | 'swaps'
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [approveSwapTarget, setApproveSwapTarget] = useState(null);
 
   // Add Room Modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -52,11 +55,41 @@ const RoomManagementScreen = () => {
   useEffect(() => {
     dispatch(fetchRooms());
     dispatch(fetchStudentsForAllocation());
+    dispatch(fetchSwapRequests());
   }, [dispatch]);
 
   const handleRefresh = () => {
     dispatch(fetchRooms());
     dispatch(fetchStudentsForAllocation());
+    dispatch(fetchSwapRequests());
+  };
+
+  const pendingSwapsCount = swapRequests.filter(
+    (s) => s.status === 'Pending'
+  ).length;
+
+  const availableRooms = rooms.filter(
+    (r) => r.status === 'Available' && (r.occupants?.length || 0) < r.capacity
+  );
+
+  const handleReviewSwap = async (id, status, targetRoomId = null) => {
+    try {
+      await dispatch(
+        reviewSwapRequestThunk({
+          id,
+          status,
+          targetRoomId,
+          adminRemarks:
+            status === 'Approved'
+              ? 'Room change approved and updated'
+              : 'Request declined due to room availability',
+        })
+      ).unwrap();
+      setApproveSwapTarget(null);
+      Alert.alert('Success', `Room swap request ${status.toLowerCase()}.`);
+    } catch (err) {
+      Alert.alert('Error', err || 'Could not process room swap request');
+    }
   };
 
   const filteredRooms = rooms.filter((r) => {
@@ -179,7 +212,106 @@ const RoomManagementScreen = () => {
           </View>
         </View>
 
-        {/* Search Input */}
+        {/* Section Toggle: All Rooms vs Swap Requests */}
+        <View style={styles.segmentContainer}>
+          <TouchableOpacity
+            style={[
+              styles.segmentBtn,
+              activeSection === 'rooms' && styles.segmentBtnActive,
+            ]}
+            onPress={() => setActiveSection('rooms')}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                activeSection === 'rooms' && styles.segmentTextActive,
+              ]}
+            >
+              All Rooms ({rooms.length})
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.segmentBtn,
+              activeSection === 'swaps' && styles.segmentBtnActive,
+            ]}
+            onPress={() => setActiveSection('swaps')}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                activeSection === 'swaps' && styles.segmentTextActive,
+              ]}
+            >
+              Swap Requests ({pendingSwapsCount})
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {activeSection === 'swaps' ? (
+          <View>
+            {swapRequests.length > 0 ? (
+              swapRequests.map((swap) => (
+                <Card key={swap._id} style={styles.roomCard}>
+                  <View style={styles.roomTopRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.roomNumber}>
+                        {swap.student?.name || 'Student'}
+                      </Text>
+                      <Text style={styles.roomMeta}>
+                        Current: Room {swap.currentRoomNumber || 'N/A'} ➔{' '}
+                        {swap.requestedRoom
+                          ? `Requested Room ${swap.requestedRoom.roomNumber}`
+                          : `Preferred ${swap.preferredRoomType}`}
+                      </Text>
+                    </View>
+                    <StatusBadge label={swap.status} />
+                  </View>
+
+                  <Text style={styles.swapReason}>{swap.reason}</Text>
+
+                  {swap.status === 'Pending' ? (
+                    <View style={styles.swapActionsRow}>
+                      <TouchableOpacity
+                        style={styles.approveSwapBtn}
+                        onPress={() => {
+                          if (swap.requestedRoom?._id) {
+                            handleReviewSwap(
+                              swap._id,
+                              'Approved',
+                              swap.requestedRoom._id
+                            );
+                          } else {
+                            setApproveSwapTarget(swap);
+                          }
+                        }}
+                      >
+                        <Text style={styles.approveSwapText}>
+                          Approve & Move
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.rejectSwapBtn}
+                        onPress={() => handleReviewSwap(swap._id, 'Rejected')}
+                      >
+                        <Text style={styles.rejectSwapText}>Reject</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
+                </Card>
+              ))
+            ) : (
+              <Card>
+                <Text style={styles.emptyModalText}>
+                  No room swap requests found.
+                </Text>
+              </Card>
+            )}
+          </View>
+        ) : (
+          <>
+            {/* Search Input */}
         <View style={styles.searchBar}>
           <Ionicons name="search-outline" size={18} color={colors.textMuted} />
           <TextInput
@@ -329,7 +461,66 @@ const RoomManagementScreen = () => {
             </Card>
           );
         })}
+          </>
+        )}
       </ScrollView>
+
+      {/* APPROVE SWAP TARGET ROOM MODAL */}
+      <Modal
+        visible={!!approveSwapTarget}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setApproveSwapTarget(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <View>
+                <Text style={styles.modalTitle}>Select New Room</Text>
+                <Text style={styles.modalSub}>
+                  Move {approveSwapTarget?.student?.name} to an available room
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setApproveSwapTarget(null)}>
+                <Ionicons name="close" size={24} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 340 }}>
+              {availableRooms.length > 0 ? (
+                availableRooms.map((r) => (
+                  <TouchableOpacity
+                    key={r._id}
+                    style={styles.studentRow}
+                    disabled={isSubmitting}
+                    onPress={() =>
+                      handleReviewSwap(approveSwapTarget._id, 'Approved', r._id)
+                    }
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.studentName}>
+                        Room {r.roomNumber} ({r.roomType})
+                      </Text>
+                      <Text style={styles.studentMeta}>
+                        {r.hostelBlock} • {r.occupants?.length || 0}/{r.capacity} occupied
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="checkmark-circle-outline"
+                      size={24}
+                      color={colors.success}
+                    />
+                  </TouchableOpacity>
+                ))
+              ) : (
+                <Text style={styles.emptyModalText}>
+                  No available rooms right now.
+                </Text>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       {/* ADD ROOM MODAL */}
       <Modal
@@ -783,6 +974,67 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textMuted,
     paddingVertical: 20,
+  },
+  segmentContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#E2E8F0',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 12,
+  },
+  segmentBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 9,
+    alignItems: 'center',
+  },
+  segmentBtnActive: {
+    backgroundColor: colors.primaryLight,
+  },
+  segmentText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  segmentTextActive: {
+    color: '#FFFFFF',
+  },
+  swapReason: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 8,
+    lineHeight: 19,
+  },
+  swapActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  approveSwapBtn: {
+    flex: 1,
+    backgroundColor: colors.success,
+    paddingVertical: 9,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  approveSwapText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  rejectSwapBtn: {
+    flex: 1,
+    backgroundColor: colors.dangerLight,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    paddingVertical: 9,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  rejectSwapText: {
+    color: colors.danger,
+    fontWeight: '600',
+    fontSize: 12,
   },
 });
 

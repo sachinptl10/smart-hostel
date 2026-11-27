@@ -80,8 +80,52 @@ export const seedRoomsThunk = createAsyncThunk(
   }
 );
 
+export const fetchSwapRequests = createAsyncThunk(
+  'rooms/fetchSwapRequests',
+  async (_, { rejectWithValue }) => {
+    try {
+      const data = await roomApi.getSwapRequests();
+      return data.requests || [];
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const createSwapRequestThunk = createAsyncThunk(
+  'rooms/createSwapRequest',
+  async (payload, { dispatch, rejectWithValue }) => {
+    try {
+      const data = await roomApi.createSwapRequest(payload);
+      await dispatch(fetchSwapRequests());
+      return data.request;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const reviewSwapRequestThunk = createAsyncThunk(
+  'rooms/reviewSwapRequest',
+  async ({ id, status, targetRoomId, adminRemarks }, { dispatch, rejectWithValue }) => {
+    try {
+      const data = await roomApi.reviewSwapRequest(id, {
+        status,
+        targetRoomId,
+        adminRemarks,
+      });
+      await dispatch(fetchSwapRequests());
+      await dispatch(fetchRooms());
+      return data.request;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const initialState = {
   rooms: [],
+  swapRequests: [],
   summary: {
     totalRooms: 0,
     availableRooms: 0,
@@ -158,6 +202,29 @@ const roomSlice = createSlice({
       })
       .addCase(seedRoomsThunk.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchSwapRequests.fulfilled, (state, action) => {
+        state.swapRequests = action.payload;
+      })
+      .addCase(createSwapRequestThunk.pending, (state) => {
+        state.isSubmitting = true;
+      })
+      .addCase(createSwapRequestThunk.fulfilled, (state) => {
+        state.isSubmitting = false;
+      })
+      .addCase(createSwapRequestThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
+        state.error = action.payload;
+      })
+      .addCase(reviewSwapRequestThunk.pending, (state) => {
+        state.isSubmitting = true;
+      })
+      .addCase(reviewSwapRequestThunk.fulfilled, (state) => {
+        state.isSubmitting = false;
+      })
+      .addCase(reviewSwapRequestThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
         state.error = action.payload;
       });
   },

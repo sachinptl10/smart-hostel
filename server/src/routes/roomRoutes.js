@@ -8,6 +8,9 @@ const {
   allocateRoom,
   deallocateRoom,
   seedRoomsData,
+  getSwapRequests,
+  createSwapRequest,
+  reviewSwapRequest,
 } = require('../controllers/roomController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -16,6 +19,11 @@ router.use(protect);
 
 // Read available/all rooms (Admin, Student, Maintenance)
 router.get('/', getRooms);
+
+// Room swap / change request workflow
+router.get('/swap-requests', getSwapRequests);
+router.post('/swap-requests', authorizeRoles('student', 'admin'), createSwapRequest);
+router.put('/swap-requests/:id', authorizeRoles('admin'), reviewSwapRequest);
 
 // Admin-only Room Management operations
 router.get('/students', authorizeRoles('admin'), getStudentsForAllocation);

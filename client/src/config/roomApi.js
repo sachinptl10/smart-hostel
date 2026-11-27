@@ -39,4 +39,19 @@ export const roomApi = {
     const response = await axiosInstance.post('/rooms/seed');
     return response.data;
   },
+
+  getSwapRequests: async () => {
+    const response = await axiosInstance.get('/rooms/swap-requests');
+    return response.data;
+  },
+
+  createSwapRequest: async (data) => {
+    const response = await axiosInstance.post('/rooms/swap-requests', data);
+    return response.data;
+  },
+
+  reviewSwapRequest: async (id, data) => {
+    const response = await axiosInstance.put(`/rooms/swap-requests/${id}`, data);
+    return response.data;
+  },
 };

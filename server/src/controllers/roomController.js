@@ -1,5 +1,6 @@
 const Room = require('../models/Room');
 const User = require('../models/User');
+const RoomSwapRequest = require('../models/RoomSwapRequest');
 
 /**
  * @desc    Get all rooms with occupancy stats & optional filters
@@ -408,6 +409,189 @@ const seedRoomsData = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Get room swap/change requests (Student sees own, Admin sees all)
+ * @route   GET /api/rooms/swap-requests
+ * @access  Private
+ */
+const getSwapRequests = async (req, res) => {
+  try {
+    const filter =
+      req.user.role === 'student' ? { student: req.user._id } : {};
+
+    const requests = await RoomSwapRequest.find(filter)
+      .populate('student', 'name email rollNumber roomNumber phone')
+      .populate('requestedRoom', 'roomNumber hostelBlock roomType capacity occupants')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      requests,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to fetch room swap requests',
+    });
+  }
+};
+
+/**
+ * @desc    Submit a room swap/change request
+ * @route   POST /api/rooms/swap-requests
+ * @access  Private (Student, Admin)
+ */
+const createSwapRequest = async (req, res) => {
+  try {
+    const {
+      requestedRoomId = null,
+      preferredRoomType = 'Any',
+      reason,
+    } = req.body;
+
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Reason for room change is required',
+      });
+    }
+
+    const request = await RoomSwapRequest.create({
+      student: req.user._id,
+      currentRoomNumber: req.user.roomNumber || 'Unassigned',
+      requestedRoom: requestedRoomId || null,
+      preferredRoomType,
+      reason: reason.trim(),
+      status: 'Pending',
+    });
+
+    const populated = await RoomSwapRequest.findById(request._id)
+      .populate('student', 'name email rollNumber roomNumber phone')
+      .populate('requestedRoom', 'roomNumber hostelBlock roomType capacity occupants');
+
+    return res.status(201).json({
+      success: true,
+      message: 'Room change request submitted successfully',
+      request: populated,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to submit room change request',
+    });
+  }
+};
+
+/**
+ * @desc    Approve or Reject a room swap request (auto-moves student if Approved)
+ * @route   PUT /api/rooms/swap-requests/:id
+ * @access  Private (Admin)
+ */
+const reviewSwapRequest = async (req, res) => {
+  try {
+    const { status, targetRoomId, adminRemarks = '' } = req.body;
+    if (!['Approved', 'Rejected'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Status must be Approved or Rejected',
+      });
+    }
+
+    const swap = await RoomSwapRequest.findById(req.params.id);
+    if (!swap) {
+      return res.status(404).json({
+        success: false,
+        message: 'Room swap request not found',
+      });
+    }
+
+    if (status === 'Approved') {
+      const destRoomId = targetRoomId || swap.requestedRoom;
+      if (!destRoomId) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please select an available target room to approve swap',
+        });
+      }
+
+      const targetRoom = await Room.findById(destRoomId);
+      if (!targetRoom) {
+        return res.status(404).json({
+          success: false,
+          message: 'Target room not found',
+        });
+      }
+      if (targetRoom.status === 'Maintenance') {
+        return res.status(400).json({
+          success: false,
+          message: 'Target room is under Maintenance',
+        });
+      }
+      if (targetRoom.occupants.length >= targetRoom.capacity) {
+        return res.status(400).json({
+          success: false,
+          message: `Room ${targetRoom.roomNumber} is already full`,
+        });
+      }
+
+      const student = await User.findById(swap.student);
+      if (!student) {
+        return res.status(404).json({
+          success: false,
+          message: 'Student not found',
+        });
+      }
+
+      // Remove student from any previous room
+      const previousRooms = await Room.find({ occupants: student._id });
+      for (const prevRoom of previousRooms) {
+        prevRoom.occupants = prevRoom.occupants.filter(
+          (id) => id.toString() !== student._id.toString()
+        );
+        if (prevRoom.status !== 'Maintenance') {
+          prevRoom.status =
+            prevRoom.occupants.length >= prevRoom.capacity ? 'Full' : 'Available';
+        }
+        await prevRoom.save();
+      }
+
+      // Add student to target room
+      if (!targetRoom.occupants.some((id) => id.toString() === student._id.toString())) {
+        targetRoom.occupants.push(student._id);
+      }
+      targetRoom.status =
+        targetRoom.occupants.length >= targetRoom.capacity ? 'Full' : 'Available';
+      await targetRoom.save();
+
+      student.roomNumber = targetRoom.roomNumber;
+      student.hostelBlock = targetRoom.hostelBlock;
+      await student.save();
+
+      swap.requestedRoom = targetRoom._id;
+    }
+
+    swap.status = status;
+    swap.adminRemarks = adminRemarks.trim();
+    swap.reviewedBy = req.user._id;
+    await swap.save();
+
+    const populated = await RoomSwapRequest.findById(swap._id)
+      .populate('student', 'name email rollNumber roomNumber phone')
+      .populate('requestedRoom', 'roomNumber hostelBlock roomType capacity occupants');
+
+    return res.status(200).json({
+      success: true,
+      message: `Room change request ${status.toLowerCase()}`,
+      request: populated,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to review room swap request',
+    });
+  }
+};
+
 module.exports = {
   getRooms,
   getStudentsForAllocation,
@@ -416,4 +600,7 @@ module.exports = {
   allocateRoom,
   deallocateRoom,
   seedRoomsData,
+  getSwapRequests,
+  createSwapRequest,
+  reviewSwapRequest,
 };
