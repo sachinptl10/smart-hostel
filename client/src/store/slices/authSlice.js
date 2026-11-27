@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authApi } from '../../api/authApi';
+import { authApi } from '../../config/authApi';
 
 const TOKEN_KEY = '@auth_token';
 const USER_KEY = '@auth_user';

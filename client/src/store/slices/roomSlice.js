@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { roomApi } from '../../api/roomApi';
+import { roomApi } from '../../config/roomApi';
 
 export const fetchRooms = createAsyncThunk(
   'rooms/fetchRooms',

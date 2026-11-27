@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { colors } from '../../constants/colors';
 
 const Card = ({ children, style }) => {
   return <View style={[styles.card, style]}>{children}</View>;

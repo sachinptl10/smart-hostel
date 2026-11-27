@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { expenseApi } from '../../api/expenseApi';
+import { expenseApi } from '../../config/expenseApi';
 
 export const fetchExpenses = createAsyncThunk(
   'expenses/fetchExpenses',

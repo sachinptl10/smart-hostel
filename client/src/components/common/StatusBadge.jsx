@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography } from '../../theme/colors';
+import { colors, typography } from '../../constants/colors';
 
 const STATUS_MAP = {
   // Expense statuses

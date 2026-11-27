@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { messApi } from '../../api/messApi';
+import { messApi } from '../../config/messApi';
 
 export const fetchMessOverview = createAsyncThunk(
   'mess/fetchOverview',

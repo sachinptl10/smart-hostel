@@ -2,15 +2,15 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme/colors';
+import { colors } from '../constants/colors';
 
-import AdminDashboardPlaceholder from '../modules/admin/AdminDashboardPlaceholder';
-import RoomManagementScreen from '../modules/rooms/screens/RoomManagementScreen';
-import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
-import ComplaintManagementScreen from '../modules/complaints/screens/ComplaintManagementScreen';
-import MessManagementScreen from '../modules/mess/screens/MessManagementScreen';
-import ExpenseManagementScreen from '../modules/expenses/screens/ExpenseManagementScreen';
-import NoticeBoardScreen from '../modules/notices/screens/NoticeBoardScreen';
+import AdminDashboardPlaceholder from '../screens/AdminDashboardScreen';
+import RoomManagementScreen from '../screens/RoomsScreen';
+import AssetManagementScreen from '../screens/AssetsScreen';
+import ComplaintManagementScreen from '../screens/ComplaintsScreen';
+import MessManagementScreen from '../screens/MessScreen';
+import ExpenseManagementScreen from '../screens/ExpensesScreen';
+import NoticeBoardScreen from '../screens/NoticesScreen';
 
 const Tab = createBottomTabNavigator();
 

@@ -2,12 +2,12 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme/colors';
+import { colors } from '../constants/colors';
 
-import ComplaintManagementScreen from '../modules/complaints/screens/ComplaintManagementScreen';
-import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
-import NoticeBoardScreen from '../modules/notices/screens/NoticeBoardScreen';
-import MaintenanceDashboardPlaceholder from '../modules/maintenance/MaintenanceDashboardPlaceholder';
+import ComplaintManagementScreen from '../screens/ComplaintsScreen';
+import AssetManagementScreen from '../screens/AssetsScreen';
+import NoticeBoardScreen from '../screens/NoticesScreen';
+import MaintenanceDashboardPlaceholder from '../screens/MaintenanceProfileScreen';
 
 const Tab = createBottomTabNavigator();
 

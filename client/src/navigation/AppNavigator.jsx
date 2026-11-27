@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from '../store/slices/authSlice';
-import { colors } from '../theme/colors';
+import { colors } from '../constants/colors';
 
 // Navigators & Screens
 import AuthNavigator from './AuthNavigator';

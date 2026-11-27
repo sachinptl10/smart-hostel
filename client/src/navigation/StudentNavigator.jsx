@@ -2,14 +2,14 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useThemeColors } from '../theme/colors';
+import { useThemeColors } from '../constants/colors';
 
-import StudentOverviewScreen from '../modules/student/screens/StudentOverviewScreen';
-import RoomDetailsScreen from '../modules/student/screens/RoomDetailsScreen';
-import AssetManagementScreen from '../modules/assets/screens/AssetManagementScreen';
-import MessNoticesScreen from '../modules/student/screens/MessNoticesScreen';
-import ExpensesComplaintsScreen from '../modules/student/screens/ExpensesComplaintsScreen';
-import StudentProfileScreen from '../modules/student/screens/StudentProfileScreen';
+import StudentOverviewScreen from '../screens/StudentHomeScreen';
+import RoomDetailsScreen from '../screens/StudentRoomScreen';
+import AssetManagementScreen from '../screens/AssetsScreen';
+import MessNoticesScreen from '../screens/StudentMessScreen';
+import ExpensesComplaintsScreen from '../screens/StudentDuesScreen';
+import StudentProfileScreen from '../screens/StudentProfileScreen';
 
 const Tab = createBottomTabNavigator();
 

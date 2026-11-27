@@ -1,0 +1,392 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  RefreshControl,
+  TouchableOpacity,
+  Alert,
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
+import { Ionicons } from '@expo/vector-icons';
+import { useThemeColors } from '../constants/colors';
+import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../constants/spacing';
+import { fetchStudentDashboardData } from '../constants/mockData';
+
+import Header from '../components/student/Header';
+import QuickActions from '../components/student/QuickActions';
+import StatCard from '../components/student/StatCard';
+import MessMenuCard from '../components/student/MessMenuCard';
+import NoticeCard from '../components/student/NoticeCard';
+import ComplaintCard from '../components/student/ComplaintCard';
+import EmptyState from '../components/student/EmptyState';
+import SkeletonLoader from '../components/student/SkeletonLoader';
+import SampleDataBanner from '../components/student/SampleDataBanner';
+
+const SectionTitleRow = ({ title, actionText, onPressAction }) => {
+  const theme = useThemeColors();
+  return (
+    <View style={styles.sectionHeader}>
+      <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+        {title}
+      </Text>
+      {actionText && onPressAction ? (
+        <TouchableOpacity
+          onPress={onPressAction}
+          style={styles.sectionLinkBtn}
+          accessibilityRole="button"
+          accessibilityLabel={`${actionText} ${title}`}
+        >
+          <Text style={[styles.sectionLinkText, { color: theme.primary }]}>
+            {actionText}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+};
+
+const StudentOverviewScreen = ({ navigation }) => {
+  const theme = useThemeColors();
+  const authUser = useSelector((state) => state.auth?.user);
+
+  const [dashboard, setDashboard] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoadingSample, setIsLoadingSample] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage('');
+    }, 2600);
+  };
+
+  const loadDashboard = async ({ empty = false, refresh = false } = {}) => {
+    if (refresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+    try {
+      const data = await fetchStudentDashboardData({ empty });
+      setDashboard(data);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard({ empty: false });
+  }, []);
+
+  const handleLoadSampleData = async () => {
+    setIsLoadingSample(true);
+    try {
+      const data = await fetchStudentDashboardData({ empty: false });
+      setDashboard(data);
+      setBannerDismissed(false);
+      showToast('Sample hostel data loaded!');
+    } finally {
+      setIsLoadingSample(false);
+    }
+  };
+
+  const student = useMemo(() => {
+    if (!dashboard?.student) return authUser;
+    return {
+      ...dashboard.student,
+      ...(authUser?.name ? { name: authUser.name } : {}),
+      ...(authUser?.rollNumber ? { rollNumber: authUser.rollNumber } : {}),
+      ...(authUser?.roomNumber ? { roomNumber: authUser.roomNumber } : {}),
+      ...(authUser?.hostelBlock ? { hostelBlock: authUser.hostelBlock } : {}),
+    };
+  }, [dashboard, authUser]);
+
+  const room = dashboard?.room || null;
+  const todayMenu = dashboard?.todayMenu || null;
+  const notices = dashboard?.notices || [];
+  const dues = dashboard?.dues || { amount: 0, status: 'Clear' };
+  const complaints = dashboard?.complaints || [];
+  const unreadCount = dashboard?.unreadNoticesCount || 0;
+
+  const isDataEmpty =
+    !room && !todayMenu && notices.length === 0 && complaints.length === 0;
+
+  const openIssuesCount = useMemo(
+    () => complaints.filter((c) => c.status !== 'Resolved').length,
+    [complaints]
+  );
+
+  const isDuesPending = dues.status === 'Pending' && dues.amount > 0;
+
+  const handleQuickAction = (key) => {
+    switch (key) {
+      case 'complaint':
+        navigation.navigate('Dues');
+        break;
+      case 'dues':
+        navigation.navigate('Dues');
+        break;
+      case 'leave':
+        Alert.alert('Leave / Outpass', 'Outpass requests module is coming in Module 9.');
+        break;
+      case 'visitors':
+        Alert.alert('Visitors', 'Visitor pass registration will be available soon.');
+        break;
+      default:
+        break;
+    }
+  };
+
+  return (
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
+    >
+      {/* Success Toast */}
+      {toastMessage ? (
+        <View
+          style={[
+            styles.toast,
+            SHADOWS.medium,
+            { backgroundColor: theme.success },
+          ]}
+          accessibilityLiveRegion="polite"
+        >
+          <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
+          <Text style={styles.toastText}>{toastMessage}</Text>
+        </View>
+      ) : null}
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => loadDashboard({ refresh: true })}
+            tintColor={theme.primary}
+            colors={[theme.primary]}
+          />
+        }
+      >
+        {isLoading ? (
+          <SkeletonLoader />
+        ) : (
+          <>
+            {/* Gradient Header */}
+            <Header
+              student={student}
+              roomNumber={room?.roomNumber}
+              hostelBlock={room?.hostelBlock}
+              unreadCount={unreadCount}
+              onPressBell={() => navigation.navigate('Mess')}
+              onPressSettings={() => navigation.navigate('Profile')}
+              onPressAvatar={() => navigation.navigate('Profile')}
+            />
+
+            {/* Compact, Dismissible Sample Data Banner (only when empty) */}
+            <SampleDataBanner
+              visible={isDataEmpty && !bannerDismissed}
+              loading={isLoadingSample}
+              onLoadSample={handleLoadSampleData}
+              onDismiss={() => setBannerDismissed(true)}
+            />
+
+            {/* Quick Actions 4-Icon Grid */}
+            <QuickActions onActionPress={handleQuickAction} />
+
+            {/* 3 Tappable Stat Cards */}
+            <View style={styles.statsRow}>
+              <StatCard
+                icon="bed-outline"
+                iconColor={theme.primary}
+                iconBg={theme.accentLight}
+                value={
+                  room ? `${room.occupiedCount}/${room.capacity}` : '--'
+                }
+                label="Occupancy"
+                subLabel={room ? `Room ${room.roomNumber}` : 'Unassigned'}
+                onPress={() => navigation.navigate('Room')}
+                accessibilityLabel={`Room occupancy ${
+                  room ? `${room.occupiedCount} of ${room.capacity}` : 'unassigned'
+                }`}
+              />
+
+              <StatCard
+                icon="wallet-outline"
+                iconColor={isDuesPending ? theme.danger : theme.success}
+                iconBg={
+                  isDuesPending ? theme.dangerLight : theme.successLight
+                }
+                value={
+                  isDuesPending
+                    ? `₹${dues.amount.toLocaleString()}`
+                    : 'Clear'
+                }
+                valueColor={
+                  isDuesPending ? theme.dangerText : theme.successText
+                }
+                label="Hostel Dues"
+                subLabel={isDuesPending ? 'Pending' : 'All Paid'}
+                onPress={() => navigation.navigate('Dues')}
+                accessibilityLabel={`Hostel dues ${
+                  isDuesPending ? `${dues.amount} rupees pending` : 'clear'
+                }`}
+              />
+
+              <StatCard
+                icon="alert-circle-outline"
+                iconColor={
+                  openIssuesCount > 0 ? theme.warning : theme.success
+                }
+                iconBg={
+                  openIssuesCount > 0
+                    ? theme.warningLight
+                    : theme.successLight
+                }
+                value={`${openIssuesCount}`}
+                label="Open Issues"
+                subLabel={
+                  openIssuesCount === 0 ? 'All Resolved' : 'Active'
+                }
+                onPress={() => navigation.navigate('Dues')}
+                accessibilityLabel={`${openIssuesCount} open complaints`}
+              />
+            </View>
+
+            {/* Today's Mess Menu */}
+            <SectionTitleRow
+              title="Today's Mess Menu"
+              actionText="Full Week"
+              onPressAction={() => navigation.navigate('Mess')}
+            />
+            {todayMenu ? (
+              <MessMenuCard
+                menu={todayMenu}
+                onPressFullMenu={() => navigation.navigate('Mess')}
+              />
+            ) : (
+              <EmptyState
+                icon="restaurant-outline"
+                title="No Mess Menu Loaded"
+                message="Today's meal schedule hasn't been published yet."
+                actionLabel="Load Sample Data"
+                onActionPress={handleLoadSampleData}
+              />
+            )}
+
+            {/* Hostel Notices */}
+            <SectionTitleRow
+              title="Hostel Notices"
+              actionText="View All"
+              onPressAction={() => navigation.navigate('Mess')}
+            />
+            {notices.length > 0 ? (
+              notices.slice(0, 2).map((notice) => (
+                <NoticeCard
+                  key={notice.id}
+                  notice={notice}
+                  onPress={() => navigation.navigate('Mess')}
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon="notifications-off-outline"
+                title="No Active Notices"
+                message="You're all caught up on hostel announcements."
+                actionLabel="Refresh"
+                onActionPress={() => loadDashboard({ refresh: true })}
+              />
+            )}
+
+            {/* Recent Complaints */}
+            <SectionTitleRow
+              title="Recent Complaints"
+              actionText="View All"
+              onPressAction={() => navigation.navigate('Dues')}
+            />
+            {complaints.length > 0 ? (
+              complaints.slice(0, 3).map((comp) => (
+                <ComplaintCard
+                  key={comp.id}
+                  complaint={comp}
+                  onPress={() => navigation.navigate('Dues')}
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon="construct-outline"
+                title="No Complaints Raised"
+                message="Everything in your room looks good. Need help?"
+                actionLabel="Raise Complaint"
+                onActionPress={() => navigation.navigate('Dues')}
+              />
+            )}
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.xl,
+  },
+  toast: {
+    position: 'absolute',
+    top: SPACING.sm,
+    left: SPACING.md,
+    right: SPACING.md,
+    zIndex: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.pill,
+    gap: SPACING.xs,
+  },
+  toastText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    marginBottom: SPACING.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  sectionTitle: {
+    ...TYPE_SCALE.title,
+  },
+  sectionLinkBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.xs,
+  },
+  sectionLinkText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+});
+
+export default StudentOverviewScreen;

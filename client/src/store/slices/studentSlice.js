@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { studentApi } from '../../api/studentApi';
+import { studentApi } from '../../config/studentApi';
 
 export const fetchStudentDashboard = createAsyncThunk(
   'student/fetchDashboard',

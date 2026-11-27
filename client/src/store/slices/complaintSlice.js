@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { complaintApi } from '../../api/complaintApi';
+import { complaintApi } from '../../config/complaintApi';
 
 export const fetchComplaints = createAsyncThunk(
   'complaints/fetchComplaints',

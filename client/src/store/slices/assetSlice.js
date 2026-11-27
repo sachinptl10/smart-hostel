@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { assetApi } from '../../api/assetApi';
+import { assetApi } from '../../config/assetApi';
 
 export const fetchAssets = createAsyncThunk(
   'assets/fetchAssets',
