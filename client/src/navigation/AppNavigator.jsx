@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,10 +31,23 @@ const AppNavigator = () => {
   // Loading state while checking stored token
   if (isCheckingAuth) {
     return (
-      <View style={styles.splashContainer}>
-        <ActivityIndicator size="large" color={colors.primaryLight} />
-        <Text style={styles.splashText}>Starting Smart Hostel...</Text>
-      </View>
+      <LinearGradient
+        colors={['#0F172A', '#1E3A8A', '#2563EB']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.splashContainer}
+      >
+        <View style={styles.splashLogo}>
+          <Ionicons name="business" size={38} color="#FFFFFF" />
+        </View>
+        <Text style={styles.splashBrand}>Smart Hostel</Text>
+        <ActivityIndicator
+          size="large"
+          color="#FFFFFF"
+          style={{ marginTop: 22 }}
+        />
+        <Text style={styles.splashText}>Preparing your hostel portal...</Text>
+      </LinearGradient>
     );
   }
 
@@ -72,14 +87,29 @@ const AppNavigator = () => {
 const styles = StyleSheet.create({
   splashContainer: {
     flex: 1,
-    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  splashLogo: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  splashBrand: {
+    color: '#FFFFFF',
+    fontSize: 26,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+  },
   splashText: {
-    marginTop: 14,
-    color: colors.textSecondary,
-    fontSize: 14,
+    marginTop: 10,
+    color: '#DBEAFE',
+    fontSize: 13,
+    fontWeight: '500',
   },
 });
 

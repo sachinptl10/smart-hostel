@@ -7,8 +7,10 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Alert,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../constants/colors';
@@ -92,9 +94,14 @@ const LoginScreen = ({ navigation }) => {
       >
         {/* Branding Hero Banner */}
         <View style={styles.heroSection}>
-          <View style={styles.logoBadge}>
+          <LinearGradient
+            colors={['#1E3A8A', '#2563EB']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.logoBadge}
+          >
             <Ionicons name="business" size={38} color="#FFFFFF" />
-          </View>
+          </LinearGradient>
           <Text style={styles.brandTitle}>Smart Hostel</Text>
           <Text style={styles.brandSubtitle}>
             Management, Room Allocation & Asset Tracking
@@ -188,6 +195,19 @@ const LoginScreen = ({ navigation }) => {
           </View>
         </View>
       </ScrollView>
+
+      {/* Modern Loading Overlay */}
+      <Modal visible={isLoading} transparent animationType="fade">
+        <View style={styles.loadingOverlay}>
+          <View style={styles.loadingCard}>
+            <ActivityIndicator size="large" color={colors.primaryLight} />
+            <Text style={styles.loadingTitle}>Signing you in...</Text>
+            <Text style={styles.loadingSub}>
+              Connecting to Smart Hostel portal
+            </Text>
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 };
@@ -309,6 +329,39 @@ const styles = StyleSheet.create({
     color: colors.primaryLight,
     fontSize: typography.fontSizes.sm,
     fontWeight: typography.fontWeights.bold,
+  },
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  loadingCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 20,
+    paddingVertical: 24,
+    paddingHorizontal: 28,
+    alignItems: 'center',
+    width: '80%',
+    maxWidth: 280,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+  loadingTitle: {
+    fontSize: typography.fontSizes.md,
+    fontWeight: typography.fontWeights.bold,
+    color: colors.textPrimary,
+    marginTop: 14,
+  },
+  loadingSub: {
+    fontSize: typography.fontSizes.xs,
+    color: colors.textSecondary,
+    marginTop: 4,
+    textAlign: 'center',
   },
 });
 
