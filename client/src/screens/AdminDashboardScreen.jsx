@@ -1,14 +1,16 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../constants/colors';
@@ -19,12 +21,14 @@ import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import SectionHeader from '../components/common/SectionHeader';
 import HoneycombLoader from '../components/common/HoneycombLoader';
+import ExportReportsModal from '../components/admin/ExportReportsModal';
 
 const AdminDashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { metrics, recentComplaints, damagedAssetsList, isLoading } =
     useSelector((state) => state.admin);
+  const [reportsModalVisible, setReportsModalVisible] = useState(false);
 
   useEffect(() => {
     dispatch(fetchAdminDashboard());
@@ -105,6 +109,11 @@ const AdminDashboardScreen = ({ navigation }) => {
     { label: 'Expenses', icon: 'wallet-outline', route: 'Expenses' },
     { label: 'Notices', icon: 'notifications-outline', route: 'Notices' },
     { label: 'Attendance', icon: 'calendar-outline', route: 'Attendance' },
+    {
+      label: 'Reports',
+      icon: 'download-outline',
+      onPress: () => setReportsModalVisible(true),
+    },
   ];
 
   return (
@@ -159,8 +168,12 @@ const AdminDashboardScreen = ({ navigation }) => {
             <TouchableOpacity
               key={ql.label}
               style={styles.quickPill}
-              onPress={() => navigation.navigate(ql.route)}
+              onPress={() =>
+                ql.onPress ? ql.onPress() : navigation.navigate(ql.route)
+              }
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${ql.label}`}
             >
               <Ionicons name={ql.icon} size={16} color={colors.roleAdmin} />
               <Text style={styles.quickPillText}>{ql.label}</Text>
@@ -198,6 +211,42 @@ const AdminDashboardScreen = ({ navigation }) => {
             ))}
           </View>
         )}
+
+        {/* Exportable Monthly Reports Banner */}
+        <Animated.View entering={FadeInDown.duration(320).delay(80)}>
+          <Pressable
+            onPress={() => setReportsModalVisible(true)}
+            style={({ pressed }) => [
+              styles.reportBanner,
+              SHADOWS.soft,
+              pressed && { transform: [{ scale: 0.97 }] },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Export Monthly Reports as CSV"
+          >
+            <View style={styles.reportBannerLeft}>
+              <View style={styles.reportIconWrap}>
+                <Ionicons
+                  name="document-text-outline"
+                  size={22}
+                  color={colors.roleAdmin}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.reportBannerTitle}>
+                  Export Monthly Reports
+                </Text>
+                <Text style={styles.reportBannerSub}>
+                  Fees, Mess, Assets & Attendance CSV
+                </Text>
+              </View>
+            </View>
+            <View style={styles.reportActionPill}>
+              <Ionicons name="share-outline" size={16} color="#FFFFFF" />
+              <Text style={styles.reportActionText}>CSV</Text>
+            </View>
+          </Pressable>
+        </Animated.View>
 
         {/* Damaged Assets Needing Replacement */}
         <SectionHeader
@@ -269,6 +318,11 @@ const AdminDashboardScreen = ({ navigation }) => {
           </Card>
         )}
       </ScrollView>
+
+      <ExportReportsModal
+        visible={reportsModalVisible}
+        onClose={() => setReportsModalVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -411,6 +465,58 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  reportBanner: {
+    marginTop: SPACING.md,
+    backgroundColor: colors.surface,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 68,
+  },
+  reportBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    gap: 12,
+    marginRight: 10,
+  },
+  reportIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: RADII.md,
+    backgroundColor: '#F5F3FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reportBannerTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  reportBannerSub: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  reportActionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.roleAdmin,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: RADII.pill,
+    gap: 5,
+    minHeight: 36,
+  },
+  reportActionText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
 

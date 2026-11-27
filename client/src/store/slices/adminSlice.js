@@ -13,6 +13,18 @@ export const fetchAdminDashboard = createAsyncThunk(
   }
 );
 
+export const fetchMonthlyReport = createAsyncThunk(
+  'admin/fetchMonthlyReport',
+  async ({ type, month }, { rejectWithValue }) => {
+    try {
+      const response = await adminApi.getMonthlyReport(type, month);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const initialState = {
   metrics: {
     totalStudents: 0,
@@ -28,6 +40,9 @@ const initialState = {
   },
   recentComplaints: [],
   damagedAssetsList: [],
+  reportData: null,
+  reportLoading: false,
+  reportError: null,
   isLoading: false,
   error: null,
 };
@@ -38,6 +53,11 @@ const adminSlice = createSlice({
   reducers: {
     clearAdminError: (state) => {
       state.error = null;
+      state.reportError = null;
+    },
+    clearReportData: (state) => {
+      state.reportData = null;
+      state.reportError = null;
     },
   },
   extraReducers: (builder) => {
@@ -55,9 +75,21 @@ const adminSlice = createSlice({
       .addCase(fetchAdminDashboard.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload || 'Failed to load admin dashboard';
+      })
+      .addCase(fetchMonthlyReport.pending, (state) => {
+        state.reportLoading = true;
+        state.reportError = null;
+      })
+      .addCase(fetchMonthlyReport.fulfilled, (state, action) => {
+        state.reportLoading = false;
+        state.reportData = action.payload;
+      })
+      .addCase(fetchMonthlyReport.rejected, (state, action) => {
+        state.reportLoading = false;
+        state.reportError = action.payload || 'Failed to generate report';
       });
   },
 });
 
-export const { clearAdminError } = adminSlice.actions;
+export const { clearAdminError, clearReportData } = adminSlice.actions;
 export default adminSlice.reducer;
