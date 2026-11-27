@@ -8,6 +8,7 @@ import messReducer from './slices/messSlice';
 import expenseReducer from './slices/expenseSlice';
 import noticeReducer from './slices/noticeSlice';
 import attendanceReducer from './slices/attendanceSlice';
+import adminReducer from './slices/adminSlice';
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     expenses: expenseReducer,
     notices: noticeReducer,
     attendance: attendanceReducer,
+    admin: adminReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

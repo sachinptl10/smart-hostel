@@ -13,6 +13,7 @@ const messRoutes = require('./routes/messRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 const noticeRoutes = require('./routes/noticeRoutes');
 const attendanceRoutes = require('./routes/attendanceRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use('/api/mess', messRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/notices', noticeRoutes);
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 Handler
 app.use((req, res) => {

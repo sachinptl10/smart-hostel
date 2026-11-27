@@ -1,177 +1,401 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useEffect } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  RefreshControl,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../constants/colors';
+import { SPACING, RADII, SHADOWS } from '../constants/spacing';
 import { logoutUser } from '../store/slices/authSlice';
+import { fetchAdminDashboard } from '../store/slices/adminSlice';
 import Card from '../components/common/Card';
-import CustomButton from '../components/common/CustomButton';
+import StatusBadge from '../components/common/StatusBadge';
+import SectionHeader from '../components/common/SectionHeader';
 
-const AdminDashboardPlaceholder = () => {
+const AdminDashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const { metrics, recentComplaints, damagedAssetsList, isLoading } =
+    useSelector((state) => state.admin);
+
+  useEffect(() => {
+    dispatch(fetchAdminDashboard());
+  }, [dispatch]);
+
+  const kpiCards = [
+    {
+      label: 'Total Students',
+      value: metrics.totalStudents,
+      icon: 'people-outline',
+      color: colors.primary,
+      bg: colors.accentLight,
+      route: 'Rooms',
+    },
+    {
+      label: 'Total Rooms',
+      value: metrics.totalRooms,
+      icon: 'business-outline',
+      color: '#4F46E5',
+      bg: '#EEF2FF',
+      route: 'Rooms',
+    },
+    {
+      label: 'Available Rooms',
+      value: metrics.availableRooms,
+      icon: 'bed-outline',
+      color: colors.success,
+      bg: colors.successLight,
+      route: 'Rooms',
+    },
+    {
+      label: 'Pending Complaints',
+      value: metrics.pendingComplaints,
+      icon: 'alert-circle-outline',
+      color: colors.warning,
+      bg: colors.warningLight,
+      route: 'Complaints',
+    },
+    {
+      label: 'Total Assets',
+      value: metrics.totalAssets,
+      icon: 'cube-outline',
+      color: '#0284C7',
+      bg: '#E0F2FE',
+      route: 'Assets',
+    },
+    {
+      label: 'Damaged Assets',
+      value: metrics.damagedAssets,
+      icon: 'warning-outline',
+      color: colors.danger,
+      bg: colors.dangerLight,
+      route: 'Assets',
+    },
+    {
+      label: 'Replaced Assets',
+      value: metrics.replacedAssets,
+      icon: 'swap-horizontal-outline',
+      color: colors.roleAdmin,
+      bg: '#F5F3FF',
+      route: 'Assets',
+    },
+    {
+      label: 'Monthly Expenses',
+      value: `₹${(metrics.monthlyExpenses || 0).toLocaleString()}`,
+      icon: 'wallet-outline',
+      color: colors.successText,
+      bg: colors.successLight,
+      route: 'Expenses',
+    },
+  ];
+
+  const quickLinks = [
+    { label: 'Rooms', icon: 'bed-outline', route: 'Rooms' },
+    { label: 'Assets', icon: 'cube-outline', route: 'Assets' },
+    { label: 'Complaints', icon: 'construct-outline', route: 'Complaints' },
+    { label: 'Mess', icon: 'restaurant-outline', route: 'Mess' },
+    { label: 'Expenses', icon: 'wallet-outline', route: 'Expenses' },
+    { label: 'Notices', icon: 'notifications-outline', route: 'Notices' },
+    { label: 'Attendance', icon: 'calendar-outline', route: 'Attendance' },
+  ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.welcomeText}>Hostel Administration,</Text>
-          <Text style={styles.userName}>{user?.name || 'Admin'}</Text>
-        </View>
-        <View style={styles.roleBadge}>
-          <Ionicons name="shield-checkmark" size={14} color="#FFFFFF" />
-          <Text style={styles.roleBadgeText}>ADMIN</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={() => dispatch(fetchAdminDashboard())}
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Gradient Admin Header */}
+        <LinearGradient
+          colors={['#1E1B4B', '#5B21B6']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.heroCard, SHADOWS.medium]}
+        >
+          <View style={styles.heroTopRow}>
+            <View style={styles.rolePill}>
+              <Ionicons name="shield-checkmark" size={14} color="#FFFFFF" />
+              <Text style={styles.rolePillText}>ADMIN CONTROL</Text>
+            </View>
 
-      {/* Admin Profile Details */}
-      <Card>
-        <View style={styles.cardHeader}>
-          <Ionicons name="person-circle" size={44} color={colors.roleAdmin} />
-          <View style={styles.cardHeaderText}>
-            <Text style={styles.cardTitle}>{user?.name}</Text>
-            <Text style={styles.cardSubtitle}>{user?.email}</Text>
+            <TouchableOpacity
+              style={styles.logoutIconBtn}
+              onPress={() => dispatch(logoutUser())}
+              accessibilityRole="button"
+              accessibilityLabel="Sign Out"
+            >
+              <Ionicons name="log-out-outline" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
           </View>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.metaGrid}>
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Employee ID</Text>
-            <Text style={styles.metaValue}>{user?.employeeId || 'ADM-CHIEF'}</Text>
-          </View>
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Role</Text>
-            <Text style={styles.metaValue}>Hostel Administrator</Text>
-          </View>
-        </View>
-      </Card>
 
-      {/* Admin Modules Preview */}
-      <Card style={styles.noticeCard}>
-        <View style={styles.noticeHeader}>
-          <Ionicons name="apps" size={20} color={colors.roleAdmin} />
-          <Text style={styles.noticeTitle}>Admin Control Center</Text>
-        </View>
-        <Text style={styles.noticeText}>
-          Authentication module is complete. The system is ready to connect Room Management (Module 3), Asset Tracking & Replacement (Module 4), Complaint Assignment (Module 5), and the Full Admin Dashboard (Module 10).
-        </Text>
-      </Card>
+          <Text style={styles.adminName}>{user?.name || 'Admin Warden'}</Text>
+          <Text style={styles.adminMeta}>
+            ID: {user?.employeeId || 'ADM-2026'} • {user?.email}
+          </Text>
+        </LinearGradient>
 
-      {/* Logout */}
-      <CustomButton
-        title="Sign Out"
-        variant="outline"
-        iconName="log-out-outline"
-        onPress={() => dispatch(logoutUser())}
-        style={styles.logoutBtn}
-      />
-    </ScrollView>
+        {/* Quick Module Access */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.quickScroll}
+        >
+          {quickLinks.map((ql) => (
+            <TouchableOpacity
+              key={ql.label}
+              style={styles.quickPill}
+              onPress={() => navigation.navigate(ql.route)}
+              activeOpacity={0.8}
+            >
+              <Ionicons name={ql.icon} size={16} color={colors.roleAdmin} />
+              <Text style={styles.quickPillText}>{ql.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* 8 Core KPI Cards (2-Column Grid) */}
+        <SectionHeader title="Hostel Overview" />
+        <View style={styles.kpiGrid}>
+          {kpiCards.map((kpi) => (
+            <TouchableOpacity
+              key={kpi.label}
+              style={[styles.kpiCard, SHADOWS.soft]}
+              onPress={() => navigation.navigate(kpi.route)}
+              activeOpacity={0.82}
+            >
+              <View style={[styles.kpiIconBox, { backgroundColor: kpi.bg }]}>
+                <Ionicons name={kpi.icon} size={20} color={kpi.color} />
+              </View>
+              <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
+                {kpi.value}
+              </Text>
+              <Text style={styles.kpiLabel}>{kpi.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Damaged Assets Needing Replacement */}
+        <SectionHeader
+          title="Damaged Assets"
+          actionText="Manage"
+          onActionPress={() => navigation.navigate('Assets')}
+        />
+        {damagedAssetsList.length > 0 ? (
+          damagedAssetsList.map((asset) => (
+            <TouchableOpacity
+              key={asset._id}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('Assets')}
+            >
+              <Card style={styles.alertCard}>
+                <View style={styles.rowBetween}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.itemTitle}>{asset.itemName}</Text>
+                    <Text style={styles.itemSub}>
+                      {asset.assetId} • Room {asset.roomNumber}
+                    </Text>
+                  </View>
+                  <StatusBadge label={asset.condition} />
+                </View>
+              </Card>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <Card>
+            <Text style={styles.emptyText}>
+              All hostel room assets are in good working condition.
+            </Text>
+          </Card>
+        )}
+
+        {/* Recent Open Complaints */}
+        <SectionHeader
+          title="Pending Complaints"
+          actionText="Assign Staff"
+          onActionPress={() => navigation.navigate('Complaints')}
+        />
+        {recentComplaints.length > 0 ? (
+          recentComplaints.map((comp) => (
+            <TouchableOpacity
+              key={comp._id}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('Complaints')}
+            >
+              <Card style={{ marginVertical: 5 }}>
+                <View style={styles.rowBetween}>
+                  <View style={{ flex: 1, marginRight: 8 }}>
+                    <Text style={styles.itemTitle} numberOfLines={1}>
+                      {comp.title}
+                    </Text>
+                    <Text style={styles.itemSub}>
+                      Room {comp.roomNumber} • {comp.category}
+                    </Text>
+                  </View>
+                  <StatusBadge label={comp.status} />
+                </View>
+              </Card>
+            </TouchableOpacity>
+          ))
+        ) : (
+          <Card>
+            <Text style={styles.emptyText}>
+              No pending complaints at this time.
+            </Text>
+          </Card>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
-    padding: 20,
-    paddingTop: 50,
+  container: {
+    flex: 1,
   },
-  header: {
+  content: {
+    padding: SPACING.md,
+    paddingBottom: SPACING.xl,
+  },
+  heroCard: {
+    borderRadius: RADII.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.sm,
+  },
+  heroTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: SPACING.sm,
   },
-  welcomeText: {
-    fontSize: typography.fontSizes.sm,
-    color: colors.textSecondary,
-  },
-  userName: {
-    fontSize: typography.fontSizes.xxl,
-    fontWeight: typography.fontWeights.bold,
-    color: colors.textPrimary,
-  },
-  roleBadge: {
+  rolePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.roleAdmin,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: RADII.pill,
+    gap: 5,
   },
-  roleBadgeText: {
+  rolePillText: {
     color: '#FFFFFF',
-    fontSize: typography.fontSizes.xs,
-    fontWeight: typography.fontWeights.bold,
+    fontSize: 11,
+    fontWeight: '700',
   },
-  cardHeader: {
-    flexDirection: 'row',
+  logoutIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  cardHeaderText: {
-    marginLeft: 12,
+  adminName: {
+    color: '#FFFFFF',
+    fontSize: typography.fontSizes.xl,
+    fontWeight: '700',
   },
-  cardTitle: {
-    fontSize: typography.fontSizes.lg,
-    fontWeight: typography.fontWeights.bold,
-    color: colors.textPrimary,
-  },
-  cardSubtitle: {
-    fontSize: typography.fontSizes.xs,
-    color: colors.textSecondary,
+  adminMeta: {
+    color: '#DDD6FE',
+    fontSize: 12,
     marginTop: 2,
   },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 14,
+  quickScroll: {
+    gap: 8,
+    paddingVertical: 6,
   },
-  metaGrid: {
+  quickPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: RADII.pill,
+    gap: 6,
+  },
+  quickPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  kpiGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 12,
+    justifyContent: 'space-between',
+    gap: 10,
   },
-  metaItem: {
-    width: '50%',
+  kpiCard: {
+    width: '48.3%',
+    backgroundColor: colors.surface,
+    borderRadius: RADII.md,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  metaLabel: {
-    fontSize: typography.fontSizes.xs,
-    color: colors.textSecondary,
+  kpiIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
   },
-  metaValue: {
-    fontSize: typography.fontSizes.md,
-    fontWeight: typography.fontWeights.semibold,
+  kpiValue: {
+    fontSize: 20,
+    fontWeight: '700',
     color: colors.textPrimary,
+  },
+  kpiLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.textSecondary,
     marginTop: 2,
   },
-  noticeCard: {
-    backgroundColor: '#F5F3FF',
-    borderColor: '#DDD6FE',
-    marginVertical: 14,
+  alertCard: {
+    marginVertical: 5,
+    borderColor: '#FCA5A5',
+    backgroundColor: '#FFFBFB',
   },
-  noticeHeader: {
+  rowBetween: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
-    gap: 8,
   },
-  noticeTitle: {
-    fontSize: typography.fontSizes.md,
-    fontWeight: typography.fontWeights.bold,
-    color: colors.roleAdmin,
+  itemTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
-  noticeText: {
-    fontSize: typography.fontSizes.xs + 1,
+  itemSub: {
+    fontSize: 12,
     color: colors.textSecondary,
-    lineHeight: 18,
+    marginTop: 2,
   },
-  logoutBtn: {
-    marginTop: 10,
+  emptyText: {
+    textAlign: 'center',
+    color: colors.textMuted,
+    fontSize: 13,
+    paddingVertical: 8,
   },
 });
 
-export default AdminDashboardPlaceholder;
+export default AdminDashboardScreen;
