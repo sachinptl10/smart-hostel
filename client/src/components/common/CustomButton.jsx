@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, useThemeColors } from '../../constants/colors';
+import { colors, typography, useThemeColors } from '../../constants/colors';
 import AnimatedPressable from './AnimatedPressable';
 
 const CustomButton = ({
