@@ -28,9 +28,9 @@ const Header = ({
   onPressAvatar,
 }) => {
   const theme = useThemeColors();
-  const firstName = (student?.name || 'Alex').split(' ')[0];
+  const firstName = (student?.name || 'Sachin').split(' ')[0];
   const greeting = getTimeGreeting();
-  const initials = getInitials(student?.name || 'Alex Johnson');
+  const initials = getInitials(student?.name || 'Sachin Patel');
 
   return (
     <LinearGradient

@@ -214,7 +214,7 @@ const seedUsers = async (req, res) => {
   try {
     const defaultAccounts = [
       {
-        name: 'Alex Johnson',
+        name: 'Sachin Patel',
         email: 'student@hostel.com',
         password: 'password123',
         role: 'student',

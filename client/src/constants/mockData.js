@@ -1,6 +1,6 @@
 export const MOCK_STUDENT = {
   id: 'stu-101',
-  name: 'Alex Johnson',
+  name: 'Sachin Patel',
   rollNumber: 'CS2026-042',
   roomNumber: '104-B',
   hostelBlock: 'Block A',
