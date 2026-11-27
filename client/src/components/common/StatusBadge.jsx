@@ -39,6 +39,15 @@ const STATUS_MAP = {
   Fair: { bg: colors.warningLight, text: '#B45309' },
   Damaged: { bg: colors.dangerLight, text: '#B91C1C' },
   Replaced: { bg: '#EDE9FE', text: '#6D28D9' },
+
+  // Attendance & Leave statuses
+  Present: { bg: colors.successLight, text: '#047857' },
+  Absent: { bg: colors.dangerLight, text: '#B91C1C' },
+  Late: { bg: colors.warningLight, text: '#B45309' },
+  'On Leave': { bg: colors.infoLight, text: '#0E7490' },
+  Unmarked: { bg: '#F1F5F9', text: '#64748B' },
+  Approved: { bg: colors.successLight, text: '#047857' },
+  Rejected: { bg: colors.dangerLight, text: '#B91C1C' },
 };
 
 const StatusBadge = ({ label, style }) => {

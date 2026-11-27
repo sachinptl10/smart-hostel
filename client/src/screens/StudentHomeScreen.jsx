@@ -134,7 +134,7 @@ const StudentOverviewScreen = ({ navigation }) => {
         navigation.navigate('Dues');
         break;
       case 'leave':
-        Alert.alert('Leave / Outpass', 'Outpass requests module is coming in Module 9.');
+        navigation.navigate('StudentAttendance');
         break;
       case 'visitors':
         Alert.alert('Visitors', 'Visitor pass registration will be available soon.');

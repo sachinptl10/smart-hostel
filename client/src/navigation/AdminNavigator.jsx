@@ -11,6 +11,7 @@ import ComplaintManagementScreen from '../screens/ComplaintsScreen';
 import MessManagementScreen from '../screens/MessScreen';
 import ExpenseManagementScreen from '../screens/ExpensesScreen';
 import NoticeBoardScreen from '../screens/NoticesScreen';
+import AttendanceScreen from '../screens/AttendanceScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -22,6 +23,7 @@ const TAB_ICONS = {
   Mess: { active: 'restaurant', inactive: 'restaurant-outline' },
   Expenses: { active: 'wallet', inactive: 'wallet-outline' },
   Notices: { active: 'notifications', inactive: 'notifications-outline' },
+  Attendance: { active: 'calendar', inactive: 'calendar-outline' },
 };
 
 const AdminNavigator = () => {
@@ -71,6 +73,7 @@ const AdminNavigator = () => {
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
         }}
       />
+      <Tab.Screen name="Attendance" component={AttendanceScreen} />
     </Tab.Navigator>
   );
 };

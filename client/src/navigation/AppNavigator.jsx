@@ -11,6 +11,7 @@ import AuthNavigator from './AuthNavigator';
 import StudentNavigator from './StudentNavigator';
 import AdminNavigator from './AdminNavigator';
 import MaintenanceNavigator from './MaintenanceNavigator';
+import AttendanceScreen from '../screens/AttendanceScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -47,10 +48,16 @@ const AppNavigator = () => {
             component={MaintenanceNavigator}
           />
         ) : (
-          <Stack.Screen
-            name="StudentRoot"
-            component={StudentNavigator}
-          />
+          <>
+            <Stack.Screen
+              name="StudentRoot"
+              component={StudentNavigator}
+            />
+            <Stack.Screen
+              name="StudentAttendance"
+              component={AttendanceScreen}
+            />
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>
