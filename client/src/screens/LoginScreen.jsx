@@ -10,14 +10,16 @@ import {
   Modal,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import HoneycombLoader from '../components/common/HoneycombLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import { loginUser, clearAuthError, setSelectedRoleTab } from '../store/slices/authSlice';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
 import RoleSelector from '../components/common/RoleSelector';
+import AnimatedPressable from '../components/common/AnimatedPressable';
 
 const DEMO_CREDENTIALS = {
   student: { email: 'student@hostel.com', password: 'password123' },
@@ -27,6 +29,7 @@ const DEMO_CREDENTIALS = {
 
 const LoginScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { isLoading, error, selectedRoleTab } = useSelector((state) => state.auth);
 
   const [email, setEmail] = useState('');
@@ -84,7 +87,7 @@ const LoginScreen = ({ navigation }) => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.keyboardView}
+      style={[styles.keyboardView, { backgroundColor: theme.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
@@ -93,25 +96,41 @@ const LoginScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* Branding Hero Banner */}
-        <View style={styles.heroSection}>
+        <Animated.View
+          entering={FadeInDown.duration(360)}
+          style={styles.heroSection}
+        >
           <LinearGradient
-            colors={['#1E3A8A', '#2563EB']}
+            colors={[theme.headerGradientStart, theme.headerGradientEnd]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.logoBadge}
           >
             <Ionicons name="business" size={38} color="#FFFFFF" />
           </LinearGradient>
-          <Text style={styles.brandTitle}>Smart Hostel</Text>
-          <Text style={styles.brandSubtitle}>
+          <Text style={[styles.brandTitle, { color: theme.textPrimary }]}>
+            Smart Hostel
+          </Text>
+          <Text style={[styles.brandSubtitle, { color: theme.textSecondary }]}>
             Management, Room Allocation & Asset Tracking
           </Text>
-        </View>
+        </Animated.View>
 
         {/* Main Card */}
-        <View style={styles.cardContainer}>
-          <Text style={styles.sectionHeader}>Sign In</Text>
-          <Text style={styles.sectionSub}>
+        <Animated.View
+          entering={FadeInUp.duration(380).delay(80)}
+          style={[
+            styles.cardContainer,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+            },
+          ]}
+        >
+          <Text style={[styles.sectionHeader, { color: theme.textPrimary }]}>
+            Sign In
+          </Text>
+          <Text style={[styles.sectionSub, { color: theme.textSecondary }]}>
             Select your role and enter your account credentials
           </Text>
 
@@ -122,16 +141,22 @@ const LoginScreen = ({ navigation }) => {
           />
 
           {/* Demo Quick-Fill Pill */}
-          <TouchableOpacity
-            style={styles.demoPill}
+          <AnimatedPressable
+            style={[
+              styles.demoPill,
+              {
+                backgroundColor: theme.accentLight,
+                borderColor: theme.border,
+              },
+            ]}
             onPress={handleQuickDemoFill}
-            activeOpacity={0.8}
+            accessibilityLabel={`Autofill ${selectedRoleTab} demo credentials`}
           >
-            <Ionicons name="flash-outline" size={16} color={colors.primaryLight} />
-            <Text style={styles.demoPillText}>
+            <Ionicons name="flash-outline" size={16} color={theme.primary} />
+            <Text style={[styles.demoPillText, { color: theme.primary }]}>
               Autofill {selectedRoleTab.toUpperCase()} demo credentials
             </Text>
-          </TouchableOpacity>
+          </AnimatedPressable>
 
           {/* Error Banner */}
           {error ? (
@@ -183,26 +208,39 @@ const LoginScreen = ({ navigation }) => {
 
           {/* Register Link */}
           <View style={styles.footerRow}>
-            <Text style={styles.footerText}>New to Smart Hostel? </Text>
+            <Text style={[styles.footerText, { color: theme.textSecondary }]}>
+              New to Smart Hostel?{' '}
+            </Text>
             <TouchableOpacity
               onPress={() => {
                 dispatch(clearAuthError());
                 navigation.navigate('Register');
               }}
+              accessibilityRole="button"
+              accessibilityLabel="Create an Account"
             >
-              <Text style={styles.registerLink}>Create an Account</Text>
+              <Text style={[styles.registerLink, { color: theme.primary }]}>
+                Create an Account
+              </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Animated.View>
       </ScrollView>
 
       {/* Modern Loading Overlay */}
       <Modal visible={isLoading} transparent animationType="fade">
         <View style={styles.loadingOverlay}>
-          <View style={styles.loadingCard}>
-            <HoneycombLoader size={18} color={colors.primaryLight} />
-            <Text style={styles.loadingTitle}>Signing you in...</Text>
-            <Text style={styles.loadingSub}>
+          <View
+            style={[
+              styles.loadingCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <HoneycombLoader size={18} color={theme.primary} />
+            <Text style={[styles.loadingTitle, { color: theme.textPrimary }]}>
+              Signing you in...
+            </Text>
+            <Text style={[styles.loadingSub, { color: theme.textSecondary }]}>
               Connecting to Smart Hostel portal
             </Text>
           </View>

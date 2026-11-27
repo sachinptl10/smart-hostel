@@ -9,9 +9,11 @@ import {
   Pressable,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import { fetchStudentDashboard } from '../store/slices/studentSlice';
 import {
   fetchRooms,
@@ -28,6 +30,7 @@ const ROOM_TYPES = ['Any', 'Single', 'Double', 'Triple', 'AC Double'];
 
 const RoomDetailsScreen = () => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { room, roommates, isLoading } = useSelector((state) => state.student);
   const { rooms, swapRequests, isSubmitting } = useSelector(
     (state) => state.rooms
@@ -80,25 +83,32 @@ const RoomDetailsScreen = () => {
     : 0;
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={isLoading}
-          onRefresh={() => {
-            dispatch(fetchStudentDashboard());
-            dispatch(fetchRooms({ status: 'Available' }));
-            dispatch(fetchSwapRequests());
-          }}
-        />
-      }
-      showsVerticalScrollIndicator={false}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
     >
-      <Text style={styles.screenTitle}>Room & Roommates</Text>
+      <ScrollView
+        style={[styles.container, { backgroundColor: theme.background }]}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={() => {
+              dispatch(fetchStudentDashboard());
+              dispatch(fetchRooms({ status: 'Available' }));
+              dispatch(fetchSwapRequests());
+            }}
+          />
+        }
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
+          Room & Roommates
+        </Text>
 
-      {/* Room Details Card */}
-      <Card>
+        {/* Room Details Card */}
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <Card>
         {room ? (
           <>
             <View style={styles.roomHeader}>
@@ -161,9 +171,10 @@ const RoomDetailsScreen = () => {
             </Text>
           </View>
         )}
-      </Card>
+          </Card>
+        </Animated.View>
 
-      {/* Roommate Details Section */}
+        {/* Roommate Details Section */}
       <SectionHeader title={`Roommate Details (${roommates.length})`} />
       {roommates.length > 0 ? (
         roommates.map((mate) => (
@@ -339,18 +350,20 @@ const RoomDetailsScreen = () => {
           </View>
         </View>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
-    paddingTop: 48,
     paddingBottom: 30,
   },
   screenTitle: {

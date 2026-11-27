@@ -1,16 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import { logoutUser } from '../store/slices/authSlice';
 import { updateStudentProfileThunk } from '../store/slices/studentSlice';
 import Card from '../components/common/Card';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
 
+const getInitials = (name) => {
+  if (!name) return 'SP';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+};
+
 const StudentProfileScreen = () => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { user } = useSelector((state) => state.auth);
   const { profile, isUpdating } = useSelector((state) => state.student);
 
@@ -44,41 +54,60 @@ const StudentProfileScreen = () => {
   };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
     >
-      <Text style={styles.screenTitle}>Student Profile</Text>
+      <ScrollView
+        style={[styles.container, { backgroundColor: theme.background }]}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
+          Student Profile
+        </Text>
 
-      {/* Avatar & Name Header Card */}
-      <Card style={styles.heroCard}>
-        <View style={styles.avatarCircle}>
-          <Text style={styles.avatarInitial}>
-            {activeUser?.name ? activeUser.name.charAt(0).toUpperCase() : 'S'}
-          </Text>
-        </View>
-        <Text style={styles.heroName}>{activeUser?.name}</Text>
-        <Text style={styles.heroEmail}>{activeUser?.email}</Text>
-        <View style={styles.rolePill}>
-          <Ionicons name="school" size={14} color="#FFFFFF" />
-          <Text style={styles.rolePillText}>RESIDENT STUDENT</Text>
-        </View>
-      </Card>
+        {/* Avatar & Name Header Card */}
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <Card style={styles.heroCard}>
+            <View
+              style={[styles.avatarCircle, { backgroundColor: theme.primary }]}
+            >
+              <Text style={styles.avatarInitial}>
+                {getInitials(activeUser?.name)}
+              </Text>
+            </View>
+            <Text style={[styles.heroName, { color: theme.textPrimary }]}>
+              {activeUser?.name}
+            </Text>
+            <Text style={[styles.heroEmail, { color: theme.textSecondary }]}>
+              {activeUser?.email}
+            </Text>
+            <View
+              style={[styles.rolePill, { backgroundColor: theme.roleStudent }]}
+            >
+              <Ionicons name="school" size={14} color="#FFFFFF" />
+              <Text style={styles.rolePillText}>RESIDENT STUDENT</Text>
+            </View>
+          </Card>
+        </Animated.View>
 
-      {/* Profile Details / Edit Form */}
-      <Card>
-        <View style={styles.sectionTop}>
-          <Text style={styles.cardHeading}>Personal & Hostel Info</Text>
-          {!isEditing ? (
-            <CustomButton
-              title="Edit"
-              variant="outline"
-              onPress={() => setIsEditing(true)}
-              style={styles.smallEditBtn}
-            />
-          ) : null}
-        </View>
+        {/* Profile Details / Edit Form */}
+        <Animated.View entering={FadeInDown.duration(300).delay(80)}>
+          <Card>
+            <View style={styles.sectionTop}>
+              <Text style={[styles.cardHeading, { color: theme.textPrimary }]}>
+                Personal & Hostel Info
+              </Text>
+              {!isEditing ? (
+                <CustomButton
+                  title="Edit"
+                  variant="outline"
+                  onPress={() => setIsEditing(true)}
+                  style={styles.smallEditBtn}
+                />
+              ) : null}
+            </View>
 
         {isEditing ? (
           <View style={{ marginTop: 10 }}>
@@ -138,38 +167,50 @@ const StudentProfileScreen = () => {
             />
           </View>
         )}
-      </Card>
+          </Card>
+        </Animated.View>
 
-      {/* Sign Out */}
-      <CustomButton
-        title="Sign Out"
-        variant="danger"
-        iconName="log-out-outline"
-        onPress={() => dispatch(logoutUser())}
-        style={styles.logoutBtn}
-      />
-    </ScrollView>
+        {/* Sign Out */}
+        <Animated.View entering={FadeInDown.duration(300).delay(150)}>
+          <CustomButton
+            title="Sign Out"
+            variant="danger"
+            iconName="log-out-outline"
+            onPress={() => dispatch(logoutUser())}
+            style={styles.logoutBtn}
+          />
+        </Animated.View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
-const InfoRow = ({ icon, label, value }) => (
-  <View style={styles.infoRow}>
-    <View style={styles.infoLeft}>
-      <Ionicons name={icon} size={18} color={colors.textSecondary} />
-      <Text style={styles.infoLabel}>{label}</Text>
+const InfoRow = ({ icon, label, value }) => {
+  const theme = useThemeColors();
+  return (
+    <View style={[styles.infoRow, { borderBottomColor: theme.border }]}>
+      <View style={styles.infoLeft}>
+        <Ionicons name={icon} size={18} color={theme.textSecondary} />
+        <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
+          {label}
+        </Text>
+      </View>
+      <Text style={[styles.infoValue, { color: theme.textPrimary }]}>
+        {value}
+      </Text>
     </View>
-    <Text style={styles.infoValue}>{value}</Text>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
-    paddingTop: 48,
     paddingBottom: 30,
   },
   screenTitle: {

@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/colors';
+import { useThemeColors } from '../constants/colors';
 
 import AdminDashboardPlaceholder from '../screens/AdminDashboardScreen';
 import RoomManagementScreen from '../screens/RoomsScreen';
@@ -27,16 +27,17 @@ const TAB_ICONS = {
 };
 
 const AdminNavigator = () => {
+  const theme = useThemeColors();
   const { unreadCount } = useSelector((state) => state.notices);
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.roleAdmin,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveTintColor: theme.roleAdmin,
+        tabBarInactiveTintColor: theme.textMuted,
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          backgroundColor: theme.surface,
+          borderTopColor: theme.border,
           height: 62,
           paddingBottom: 8,
           paddingTop: 6,

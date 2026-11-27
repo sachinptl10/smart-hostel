@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../../constants/colors';
+import { colors, typography, useThemeColors } from '../../constants/colors';
+import AnimatedPressable from './AnimatedPressable';
 
 const ROLES = [
   {
@@ -32,24 +33,29 @@ const ROLES = [
 ];
 
 const RoleSelector = ({ selectedRole, onSelectRole, style }) => {
+  const theme = useThemeColors();
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.selectorLabel}>Select Your Role</Text>
+      <Text style={[styles.selectorLabel, { color: theme.textSecondary }]}>
+        Select Your Role
+      </Text>
       <View style={styles.rolesRow}>
         {ROLES.map((role) => {
           const isSelected = selectedRole === role.key;
           return (
-            <TouchableOpacity
+            <AnimatedPressable
               key={role.key}
+              containerStyle={{ flex: 1 }}
               style={[
                 styles.roleCard,
-                isSelected && {
-                  borderColor: role.badgeColor,
-                  backgroundColor: isSelected ? '#FFFFFF' : colors.surface,
+                {
+                  backgroundColor: isSelected ? theme.surface : theme.surfaceAlt,
+                  borderColor: isSelected ? role.badgeColor : theme.border,
                 },
               ]}
               onPress={() => onSelectRole(role.key)}
-              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`Select ${role.label} role`}
             >
               <View
                 style={[
@@ -57,19 +63,20 @@ const RoleSelector = ({ selectedRole, onSelectRole, style }) => {
                   {
                     backgroundColor: isSelected
                       ? role.badgeColor
-                      : '#F1F5F9',
+                      : theme.border,
                   },
                 ]}
               >
                 <Ionicons
                   name={isSelected ? role.activeIcon : role.icon}
                   size={20}
-                  color={isSelected ? '#FFFFFF' : colors.textSecondary}
+                  color={isSelected ? '#FFFFFF' : theme.textSecondary}
                 />
               </View>
               <Text
                 style={[
                   styles.roleTitle,
+                  { color: theme.textSecondary },
                   isSelected && {
                     color: role.badgeColor,
                     fontWeight: typography.fontWeights.bold,
@@ -78,7 +85,7 @@ const RoleSelector = ({ selectedRole, onSelectRole, style }) => {
               >
                 {role.label}
               </Text>
-            </TouchableOpacity>
+            </AnimatedPressable>
           );
         })}
       </View>

@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../../constants/colors';
+import { colors, typography, useThemeColors } from '../../constants/colors';
 
 const CustomInput = ({
   label,
@@ -24,6 +24,7 @@ const CustomInput = ({
   style,
   ...rest
 }) => {
+  const theme = useThemeColors();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -31,30 +32,46 @@ const CustomInput = ({
 
   return (
     <View style={[styles.container, style]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? (
+        <Text style={[styles.label, { color: theme.textPrimary }]}>
+          {label}
+        </Text>
+      ) : null}
       <View
         style={[
           styles.inputWrapper,
+          {
+            backgroundColor: editable ? theme.surface : theme.surfaceAlt,
+            borderColor: error
+              ? theme.danger
+              : isFocused
+              ? theme.primary
+              : theme.border,
+          },
           isFocused && styles.focusedInputWrapper,
-          error ? styles.errorInputWrapper : null,
-          !editable && styles.disabledInputWrapper,
         ]}
       >
         {iconName ? (
           <Ionicons
             name={iconName}
             size={20}
-            color={error ? colors.danger : isFocused ? colors.primaryLight : colors.textSecondary}
+            color={
+              error
+                ? theme.danger
+                : isFocused
+                ? theme.primary
+                : theme.textSecondary
+            }
             style={styles.leftIcon}
           />
         ) : null}
 
         <TextInput
-          style={styles.input}
+          style={[styles.input, { color: theme.textPrimary }]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={theme.textMuted}
           secureTextEntry={shouldSecure}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}

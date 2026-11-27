@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../constants/colors';
@@ -239,15 +240,17 @@ const StudentOverviewScreen = ({ navigation }) => {
         ) : (
           <>
             {/* Gradient Header */}
-            <Header
-              student={student}
-              roomNumber={room?.roomNumber}
-              hostelBlock={room?.hostelBlock}
-              unreadCount={unreadCount}
-              onPressBell={() => navigation.navigate('Mess')}
-              onPressSettings={() => navigation.navigate('Profile')}
-              onPressAvatar={() => navigation.navigate('Profile')}
-            />
+            <Animated.View entering={FadeInDown.duration(300)}>
+              <Header
+                student={student}
+                roomNumber={room?.roomNumber}
+                hostelBlock={room?.hostelBlock}
+                unreadCount={unreadCount}
+                onPressBell={() => navigation.navigate('Mess')}
+                onPressSettings={() => navigation.navigate('Profile')}
+                onPressAvatar={() => navigation.navigate('Profile')}
+              />
+            </Animated.View>
 
             {/* Compact, Dismissible Sample Data Banner (only when empty) */}
             <SampleDataBanner
@@ -258,10 +261,15 @@ const StudentOverviewScreen = ({ navigation }) => {
             />
 
             {/* Quick Actions 4-Icon Grid */}
-            <QuickActions onActionPress={handleQuickAction} />
+            <Animated.View entering={FadeInDown.duration(300).delay(60)}>
+              <QuickActions onActionPress={handleQuickAction} />
+            </Animated.View>
 
             {/* 3 Tappable Stat Cards */}
-            <View style={styles.statsRow}>
+            <Animated.View
+              entering={FadeInDown.duration(300).delay(120)}
+              style={styles.statsRow}
+            >
               <StatCard
                 icon="bed-outline"
                 iconColor={theme.primary}
@@ -327,7 +335,7 @@ const StudentOverviewScreen = ({ navigation }) => {
                 onPress={() => navigation.navigate('Dues')}
                 accessibilityLabel={`${openIssuesCount} open complaints`}
               />
-            </View>
+            </Animated.View>
 
             {/* Today's Mess Menu */}
             <SectionTitleRow

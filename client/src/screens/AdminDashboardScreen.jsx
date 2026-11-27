@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import { SPACING, RADII, SHADOWS } from '../constants/spacing';
 import { logoutUser } from '../store/slices/authSlice';
 import { fetchAdminDashboard } from '../store/slices/adminSlice';
@@ -21,10 +21,12 @@ import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import SectionHeader from '../components/common/SectionHeader';
 import HoneycombLoader from '../components/common/HoneycombLoader';
+import AnimatedPressable from '../components/common/AnimatedPressable';
 import ExportReportsModal from '../components/admin/ExportReportsModal';
 
 const AdminDashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { user } = useSelector((state) => state.auth);
   const { metrics, recentComplaints, damagedAssetsList, isLoading } =
     useSelector((state) => state.admin);
@@ -117,7 +119,10 @@ const AdminDashboardScreen = ({ navigation }) => {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
+    >
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.content}
@@ -165,19 +170,26 @@ const AdminDashboardScreen = ({ navigation }) => {
           contentContainerStyle={styles.quickScroll}
         >
           {quickLinks.map((ql) => (
-            <TouchableOpacity
+            <AnimatedPressable
               key={ql.label}
-              style={styles.quickPill}
+              style={[
+                styles.quickPill,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                },
+              ]}
               onPress={() =>
                 ql.onPress ? ql.onPress() : navigation.navigate(ql.route)
               }
-              activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel={`Open ${ql.label}`}
             >
-              <Ionicons name={ql.icon} size={16} color={colors.roleAdmin} />
-              <Text style={styles.quickPillText}>{ql.label}</Text>
-            </TouchableOpacity>
+              <Ionicons name={ql.icon} size={16} color={theme.roleAdmin} />
+              <Text style={[styles.quickPillText, { color: theme.textPrimary }]}>
+                {ql.label}
+              </Text>
+            </AnimatedPressable>
           ))}
         </ScrollView>
 
@@ -187,39 +199,60 @@ const AdminDashboardScreen = ({ navigation }) => {
           <View style={styles.loaderBox}>
             <HoneycombLoader
               size={16}
-              color={colors.roleAdmin}
+              color={theme.roleAdmin}
               label="Loading hostel metrics..."
             />
           </View>
         ) : (
           <View style={styles.kpiGrid}>
-            {kpiCards.map((kpi) => (
-              <TouchableOpacity
+            {kpiCards.map((kpi, index) => (
+              <Animated.View
                 key={kpi.label}
-                style={[styles.kpiCard, SHADOWS.soft]}
-                onPress={() => navigation.navigate(kpi.route)}
-                activeOpacity={0.82}
+                entering={FadeInDown.duration(300).delay(index * 45)}
+                style={styles.kpiCardWrap}
               >
-                <View style={[styles.kpiIconBox, { backgroundColor: kpi.bg }]}>
-                  <Ionicons name={kpi.icon} size={20} color={kpi.color} />
-                </View>
-                <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
-                  {kpi.value}
-                </Text>
-                <Text style={styles.kpiLabel}>{kpi.label}</Text>
-              </TouchableOpacity>
+                <AnimatedPressable
+                  style={[
+                    styles.kpiCard,
+                    {
+                      backgroundColor: theme.surface,
+                      borderColor: theme.border,
+                    },
+                    SHADOWS.soft,
+                  ]}
+                  onPress={() => navigation.navigate(kpi.route)}
+                  accessibilityLabel={`${kpi.label}: ${kpi.value}`}
+                >
+                  <View style={[styles.kpiIconBox, { backgroundColor: kpi.bg }]}>
+                    <Ionicons name={kpi.icon} size={20} color={kpi.color} />
+                  </View>
+                  <Text
+                    style={[styles.kpiValue, { color: theme.textPrimary }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {kpi.value}
+                  </Text>
+                  <Text style={[styles.kpiLabel, { color: theme.textSecondary }]}>
+                    {kpi.label}
+                  </Text>
+                </AnimatedPressable>
+              </Animated.View>
             ))}
           </View>
         )}
 
         {/* Exportable Monthly Reports Banner */}
-        <Animated.View entering={FadeInDown.duration(320).delay(80)}>
-          <Pressable
+        <Animated.View entering={FadeInDown.duration(320).delay(160)}>
+          <AnimatedPressable
             onPress={() => setReportsModalVisible(true)}
-            style={({ pressed }) => [
+            style={[
               styles.reportBanner,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+              },
               SHADOWS.soft,
-              pressed && { transform: [{ scale: 0.97 }] },
             ]}
             accessibilityRole="button"
             accessibilityLabel="Export Monthly Reports as CSV"
@@ -229,23 +262,32 @@ const AdminDashboardScreen = ({ navigation }) => {
                 <Ionicons
                   name="document-text-outline"
                   size={22}
-                  color={colors.roleAdmin}
+                  color={theme.roleAdmin}
                 />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.reportBannerTitle}>
+                <Text
+                  style={[styles.reportBannerTitle, { color: theme.textPrimary }]}
+                >
                   Export Monthly Reports
                 </Text>
-                <Text style={styles.reportBannerSub}>
+                <Text
+                  style={[styles.reportBannerSub, { color: theme.textSecondary }]}
+                >
                   Fees, Mess, Assets & Attendance CSV
                 </Text>
               </View>
             </View>
-            <View style={styles.reportActionPill}>
+            <View
+              style={[
+                styles.reportActionPill,
+                { backgroundColor: theme.roleAdmin },
+              ]}
+            >
               <Ionicons name="share-outline" size={16} color="#FFFFFF" />
               <Text style={styles.reportActionText}>CSV</Text>
             </View>
-          </Pressable>
+          </AnimatedPressable>
         </Animated.View>
 
         {/* Damaged Assets Needing Replacement */}
@@ -408,8 +450,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  kpiCard: {
+  kpiCardWrap: {
     width: '48.3%',
+  },
+  kpiCard: {
+    width: '100%',
     backgroundColor: colors.surface,
     borderRadius: RADII.md,
     padding: 14,

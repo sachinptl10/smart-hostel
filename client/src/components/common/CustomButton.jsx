@@ -1,13 +1,13 @@
 import React from 'react';
 import {
-  TouchableOpacity,
   Text,
   ActivityIndicator,
   StyleSheet,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../../constants/colors';
+import { colors, useThemeColors } from '../../constants/colors';
+import AnimatedPressable from './AnimatedPressable';
 
 const CustomButton = ({
   title,
@@ -18,50 +18,65 @@ const CustomButton = ({
   iconName,
   style,
   textStyle,
+  accessibilityLabel,
 }) => {
+  const theme = useThemeColors();
+
   const getButtonStyle = () => {
     if (disabled || loading) {
-      return styles.disabledButton;
+      return {
+        backgroundColor: theme.border,
+        borderColor: theme.border,
+      };
     }
     switch (variant) {
       case 'secondary':
-        return styles.secondaryButton;
+        return {
+          backgroundColor: theme.surfaceAlt,
+          borderWidth: 1,
+          borderColor: theme.border,
+        };
       case 'outline':
-        return styles.outlineButton;
+        return {
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          borderColor: theme.primary,
+        };
       case 'danger':
         return styles.dangerButton;
       case 'primary':
       default:
-        return styles.primaryButton;
+        return { backgroundColor: theme.primary };
     }
   };
 
   const getTextStyle = () => {
     if (disabled) {
-      return styles.disabledText;
+      return { color: theme.textMuted };
     }
     switch (variant) {
       case 'outline':
-        return styles.outlineText;
+        return { color: theme.primary };
       case 'secondary':
-        return styles.secondaryText;
+        return { color: theme.textPrimary };
       default:
         return styles.primaryText;
     }
   };
 
   const getLoaderColor = () => {
-    if (variant === 'outline') return colors.primaryLight;
-    if (variant === 'secondary') return colors.textPrimary;
+    if (variant === 'outline') return theme.primary;
+    if (variant === 'secondary') return theme.textPrimary;
     return '#FFFFFF';
   };
 
   return (
-    <TouchableOpacity
+    <AnimatedPressable
       style={[styles.buttonBase, getButtonStyle(), style]}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
     >
       {loading ? (
         <ActivityIndicator size="small" color={getLoaderColor()} />
@@ -73,9 +88,9 @@ const CustomButton = ({
               size={18}
               color={
                 variant === 'outline'
-                  ? colors.primaryLight
+                  ? theme.primary
                   : variant === 'secondary'
-                  ? colors.textPrimary
+                  ? theme.textPrimary
                   : '#FFFFFF'
               }
               style={styles.icon}
@@ -86,7 +101,7 @@ const CustomButton = ({
           </Text>
         </View>
       )}
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 
