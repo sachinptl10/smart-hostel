@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -16,6 +16,8 @@ const MEALS = [
     timing: MEAL_TIMINGS.breakfast,
     startMin: 7 * 60 + 30,  // 450
     endMin: 9 * 60 + 30,    // 570
+    image:
+      'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=400&q=80',
   },
   {
     key: 'lunch',
@@ -23,6 +25,8 @@ const MEALS = [
     timing: MEAL_TIMINGS.lunch,
     startMin: 12 * 60 + 30, // 750
     endMin: 14 * 60 + 30,   // 870
+    image:
+      'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=400&q=80',
   },
   {
     key: 'dinner',
@@ -30,6 +34,8 @@ const MEALS = [
     timing: MEAL_TIMINGS.dinner,
     startMin: 20 * 60,      // 1200
     endMin: 21 * 60 + 30,   // 1290
+    image:
+      'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=400&q=80',
   },
 ];
 
@@ -247,17 +253,23 @@ const MessMenuCard = () => {
               </View>
             </View>
 
-            <View style={styles.dishList}>
-              {dishes.map((dish, idx) => (
-                <View key={`${dish}-${idx}`} style={styles.dishRow}>
-                  <Text style={[styles.bullet, { color: theme.primary }]}>•</Text>
-                  <Text
-                    style={[styles.dishText, { color: theme.textSecondary }]}
-                  >
-                    {dish}
-                  </Text>
-                </View>
-              ))}
+            <View style={styles.detailRow}>
+              <View style={styles.dishList}>
+                {dishes.map((dish, idx) => (
+                  <View key={`${dish}-${idx}`} style={styles.dishRow}>
+                    <Text style={[styles.bullet, { color: theme.primary }]}>•</Text>
+                    <Text
+                      style={[styles.dishText, { color: theme.textSecondary }]}
+                    >
+                      {dish}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              <Image
+                source={{ uri: selectedMeal.image }}
+                style={styles.mealThumb}
+              />
             </View>
           </View>
 
@@ -383,8 +395,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
   },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
   dishList: {
+    flex: 1,
     gap: 4,
+  },
+  mealThumb: {
+    width: 68,
+    height: 68,
+    borderRadius: RADII.sm,
+    backgroundColor: '#E2E8F0',
   },
   dishRow: {
     flexDirection: 'row',

@@ -1,27 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Image,
   StyleSheet,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { useThemeColors } from '../constants/colors';
+import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../constants/spacing';
 import { fetchStudentDashboard } from '../store/slices/studentSlice';
-import Card from '../components/common/Card';
+import {
+  MEAL_TIMINGS,
+  getMenuForDate,
+  getSpecialForDate,
+} from '../constants/messMenu';
+import { MOCK_NOTICES } from '../constants/mockData';
 import StatusBadge from '../components/common/StatusBadge';
 
 const DAYS = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
+  { label: 'Mon', full: 'Monday', iso: '2026-11-23' },
+  { label: 'Tue', full: 'Tuesday', iso: '2026-11-24' },
+  { label: 'Wed', full: 'Wednesday', iso: '2026-11-25' },
+  { label: 'Thu', full: 'Thursday', iso: '2026-11-26' },
+  { label: 'Fri', full: 'Friday', iso: '2026-11-27' },
+  { label: 'Sat', full: 'Saturday', iso: '2026-11-28' },
+  { label: 'Sun', full: 'Sunday', iso: '2026-11-29' },
 ];
 
 const JS_DAY_MAP = [
@@ -34,9 +42,19 @@ const JS_DAY_MAP = [
   'Saturday',
 ];
 
-const MessNoticesScreen = () => {
+const MEAL_IMAGES = {
+  breakfast:
+    'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=80',
+  lunch:
+    'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80',
+  dinner:
+    'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80',
+};
+
+const StudentMessScreen = ({ navigation }) => {
   const dispatch = useDispatch();
-  const { weeklyMessMenu, notices, isLoading } = useSelector(
+  const theme = useThemeColors();
+  const { notices: reduxNotices, isLoading } = useSelector(
     (state) => state.student
   );
 
@@ -45,305 +63,476 @@ const MessNoticesScreen = () => {
     JS_DAY_MAP[new Date().getDay()]
   );
 
-  const selectedDayMenu = weeklyMessMenu.find(
-    (m) => m.dayOfWeek === selectedDay
+  const selectedDayMeta = useMemo(
+    () => DAYS.find((d) => d.full === selectedDay) || DAYS[0],
+    [selectedDay]
   );
 
+  const selectedMenu = useMemo(
+    () => getMenuForDate(selectedDayMeta.iso),
+    [selectedDayMeta]
+  );
+
+  const selectedSpecial = useMemo(
+    () => getSpecialForDate(selectedDayMeta.iso),
+    [selectedDayMeta]
+  );
+
+  const displayNotices = useMemo(() => {
+    if (reduxNotices && reduxNotices.length > 0) return reduxNotices;
+    return MOCK_NOTICES;
+  }, [reduxNotices]);
+
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={isLoading}
-          onRefresh={() => dispatch(fetchStudentDashboard())}
-        />
-      }
-      showsVerticalScrollIndicator={false}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
     >
-      <Text style={styles.screenTitle}>Mess & Notices</Text>
-
-      {/* Top Segmented Control */}
-      <View style={styles.segmentContainer}>
-        <TouchableOpacity
-          style={[
-            styles.segmentBtn,
-            activeTab === 'mess' && styles.segmentBtnActive,
-          ]}
-          onPress={() => setActiveTab('mess')}
-        >
-          <Ionicons
-            name="restaurant-outline"
-            size={16}
-            color={activeTab === 'mess' ? '#FFFFFF' : colors.textSecondary}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={() => dispatch(fetchStudentDashboard())}
+            tintColor={theme.primary}
           />
-          <Text
-            style={[
-              styles.segmentText,
-              activeTab === 'mess' && styles.segmentTextActive,
-            ]}
-          >
-            Mess Menu
+        }
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={styles.headerRow}>
+          <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
+            Mess & Notices
           </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.fullMonthBtn,
+              { backgroundColor: theme.accentLight, borderColor: theme.border },
+            ]}
+            onPress={() => navigation.navigate('WeeklyMenu')}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Open full November mess menu"
+          >
+            <Ionicons name="calendar-outline" size={15} color={theme.primary} />
+            <Text style={[styles.fullMonthText, { color: theme.primary }]}>
+              Full Month
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity
+        {/* Top Segmented Control */}
+        <View
           style={[
-            styles.segmentBtn,
-            activeTab === 'notices' && styles.segmentBtnActive,
+            styles.segmentContainer,
+            { backgroundColor: theme.surfaceAlt },
           ]}
-          onPress={() => setActiveTab('notices')}
         >
-          <Ionicons
-            name="notifications-outline"
-            size={16}
-            color={activeTab === 'notices' ? '#FFFFFF' : colors.textSecondary}
-          />
-          <Text
+          <TouchableOpacity
             style={[
-              styles.segmentText,
-              activeTab === 'notices' && styles.segmentTextActive,
+              styles.segmentBtn,
+              activeTab === 'mess' && { backgroundColor: theme.primary },
             ]}
+            onPress={() => setActiveTab('mess')}
+            accessibilityRole="button"
+            accessibilityLabel="Mess Menu Tab"
           >
-            Notices ({notices.length})
-          </Text>
-        </TouchableOpacity>
-      </View>
+            <Ionicons
+              name="restaurant-outline"
+              size={16}
+              color={activeTab === 'mess' ? '#FFFFFF' : theme.textSecondary}
+            />
+            <Text
+              style={[
+                styles.segmentText,
+                {
+                  color:
+                    activeTab === 'mess' ? '#FFFFFF' : theme.textSecondary,
+                },
+              ]}
+            >
+              Mess Menu
+            </Text>
+          </TouchableOpacity>
 
-      {activeTab === 'mess' ? (
-        <View>
-          {/* Day Picker */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.daysScroll}
-            contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
+          <TouchableOpacity
+            style={[
+              styles.segmentBtn,
+              activeTab === 'notices' && { backgroundColor: theme.primary },
+            ]}
+            onPress={() => setActiveTab('notices')}
+            accessibilityRole="button"
+            accessibilityLabel={`Notices Tab, ${displayNotices.length} notices`}
           >
-            {DAYS.map((day) => {
-              const isActive = selectedDay === day;
-              return (
-                <TouchableOpacity
-                  key={day}
-                  style={[styles.dayPill, isActive && styles.dayPillActive]}
-                  onPress={() => setSelectedDay(day)}
-                >
-                  <Text
+            <Ionicons
+              name="notifications-outline"
+              size={16}
+              color={activeTab === 'notices' ? '#FFFFFF' : theme.textSecondary}
+            />
+            <Text
+              style={[
+                styles.segmentText,
+                {
+                  color:
+                    activeTab === 'notices' ? '#FFFFFF' : theme.textSecondary,
+                },
+              ]}
+            >
+              Notices ({displayNotices.length})
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {activeTab === 'mess' ? (
+          <View>
+            {/* Day Picker Row */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.daysScroll}
+              contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
+            >
+              {DAYS.map((day) => {
+                const isActive = selectedDay === day.full;
+                return (
+                  <TouchableOpacity
+                    key={day.full}
                     style={[
-                      styles.dayPillText,
-                      isActive && styles.dayPillTextActive,
+                      styles.dayPill,
+                      {
+                        backgroundColor: isActive ? theme.primary : theme.card,
+                        borderColor: isActive ? theme.primary : theme.border,
+                      },
                     ]}
+                    onPress={() => setSelectedDay(day.full)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${day.full} menu`}
                   >
-                    {day.slice(0, 3)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+                    <Text
+                      style={[
+                        styles.dayPillText,
+                        {
+                          color: isActive ? '#FFFFFF' : theme.textSecondary,
+                        },
+                      ]}
+                    >
+                      {day.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
 
-          {/* Selected Day Menu */}
-          {selectedDayMenu ? (
-            <View style={{ marginTop: 8 }}>
-              {selectedDayMenu.specialNote ? (
-                <View style={styles.specialBanner}>
-                  <Ionicons name="star" size={16} color={colors.warning} />
-                  <Text style={styles.specialText}>
-                    {selectedDayMenu.specialNote}
-                  </Text>
-                </View>
-              ) : null}
+            {/* Sunday Special Banner */}
+            {selectedSpecial ? (
+              <View
+                style={[
+                  styles.specialBanner,
+                  {
+                    backgroundColor: theme.warningLight,
+                    borderColor: theme.warning,
+                  },
+                ]}
+              >
+                <Ionicons name="star" size={16} color={theme.warningText} />
+                <Text
+                  style={[styles.specialText, { color: theme.warningText }]}
+                >
+                  Sunday special: {selectedSpecial.savory} +{' '}
+                  {selectedSpecial.sweet}
+                </Text>
+              </View>
+            ) : null}
 
-              <MealCard
-                icon="sunny-outline"
-                iconColor="#F59E0B"
-                title="Breakfast"
-                timing="07:30 AM - 09:30 AM"
-                items={selectedDayMenu.breakfast}
-              />
-              <MealCard
-                icon="partly-sunny-outline"
-                iconColor="#10B981"
-                title="Lunch"
-                timing="12:30 PM - 02:30 PM"
-                items={selectedDayMenu.lunch}
-              />
-              <MealCard
-                icon="cafe-outline"
-                iconColor="#8B5CF6"
-                title="Evening Snacks"
-                timing="05:00 PM - 06:00 PM"
-                items={selectedDayMenu.snacks}
-              />
-              <MealCard
-                icon="moon-outline"
-                iconColor="#3B82F6"
-                title="Dinner"
-                timing="08:00 PM - 10:00 PM"
-                items={selectedDayMenu.dinner}
-              />
-            </View>
-          ) : (
-            <Card>
-              <Text style={styles.emptyText}>
-                No menu found for {selectedDay}. Load sample data from Home tab.
-              </Text>
-            </Card>
-          )}
-        </View>
-      ) : (
-        <View>
-          {notices.length > 0 ? (
-            notices.map((notice) => (
-              <Card key={notice._id} style={styles.noticeCard}>
+            {/* Meal Cards with Dummy Food Images */}
+            {selectedMenu ? (
+              <View style={{ marginTop: 8 }}>
+                <MealCard
+                  imageUri={MEAL_IMAGES.breakfast}
+                  icon="sunny-outline"
+                  iconColor="#F59E0B"
+                  title="Breakfast"
+                  timing={MEAL_TIMINGS.breakfast}
+                  dishes={selectedMenu.breakfast}
+                  theme={theme}
+                />
+                <MealCard
+                  imageUri={MEAL_IMAGES.lunch}
+                  icon="partly-sunny-outline"
+                  iconColor="#10B981"
+                  title="Lunch"
+                  timing={MEAL_TIMINGS.lunch}
+                  dishes={selectedMenu.lunch}
+                  theme={theme}
+                />
+                <MealCard
+                  imageUri={MEAL_IMAGES.dinner}
+                  icon="moon-outline"
+                  iconColor="#2563EB"
+                  title="Dinner"
+                  timing={MEAL_TIMINGS.dinner}
+                  dishes={selectedMenu.dinner}
+                  theme={theme}
+                />
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.emptyCard,
+                  { backgroundColor: theme.card, borderColor: theme.border },
+                ]}
+              >
+                <Ionicons
+                  name="restaurant-outline"
+                  size={28}
+                  color={theme.textMuted}
+                />
+                <Text
+                  style={[styles.emptyText, { color: theme.textSecondary }]}
+                >
+                  Menu not published for {selectedDay}.
+                </Text>
+              </View>
+            )}
+          </View>
+        ) : (
+          <View>
+            {displayNotices.map((notice) => (
+              <View
+                key={notice._id || notice.id}
+                style={[
+                  styles.noticeCard,
+                  SHADOWS.soft,
+                  { backgroundColor: theme.card, borderColor: theme.border },
+                ]}
+              >
                 <View style={styles.noticeHeader}>
-                  <StatusBadge label={notice.category} />
-                  <Text style={styles.noticeDate}>
-                    {new Date(notice.createdAt).toLocaleDateString()}
+                  <StatusBadge
+                    label={notice.category || notice.priority || 'General'}
+                  />
+                  <Text
+                    style={[styles.noticeDate, { color: theme.textMuted }]}
+                  >
+                    {notice.createdAt
+                      ? new Date(notice.createdAt).toLocaleDateString()
+                      : notice.date}
                   </Text>
                 </View>
-                <Text style={styles.noticeTitle}>{notice.title}</Text>
-                <Text style={styles.noticeContent}>{notice.content}</Text>
-              </Card>
-            ))
-          ) : (
-            <Card>
-              <Text style={styles.emptyText}>No hostel notices posted yet.</Text>
-            </Card>
-          )}
-        </View>
-      )}
-    </ScrollView>
+                <Text
+                  style={[styles.noticeTitle, { color: theme.textPrimary }]}
+                >
+                  {notice.title}
+                </Text>
+                <Text
+                  style={[styles.noticeContent, { color: theme.textSecondary }]}
+                >
+                  {notice.content}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
-const MealCard = ({ icon, iconColor, title, timing, items }) => (
-  <Card style={styles.mealCard}>
-    <View style={styles.mealHeader}>
-      <View style={[styles.mealIconBox, { backgroundColor: `${iconColor}18` }]}>
-        <Ionicons name={icon} size={20} color={iconColor} />
+const MealCard = ({
+  imageUri,
+  icon,
+  iconColor,
+  title,
+  timing,
+  dishes = [],
+  theme,
+}) => (
+  <View
+    style={[
+      styles.mealCard,
+      SHADOWS.soft,
+      { backgroundColor: theme.card, borderColor: theme.border },
+    ]}
+  >
+    <Image source={{ uri: imageUri }} style={styles.mealImage} />
+    <View style={styles.mealBody}>
+      <View style={styles.mealHeader}>
+        <View style={[styles.mealIconBox, { backgroundColor: `${iconColor}18` }]}>
+          <Ionicons name={icon} size={18} color={iconColor} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.mealTitle, { color: theme.textPrimary }]}>
+            {title}
+          </Text>
+          <Text style={[styles.mealTiming, { color: theme.textMuted }]}>
+            {timing}
+          </Text>
+        </View>
       </View>
-      <View>
-        <Text style={styles.mealTitle}>{title}</Text>
-        <Text style={styles.mealTiming}>{timing}</Text>
+
+      <View style={styles.dishList}>
+        {dishes.map((dish, idx) => (
+          <View key={`${dish}-${idx}`} style={styles.dishRow}>
+            <Text style={[styles.bullet, { color: theme.primary }]}>•</Text>
+            <Text style={[styles.dishText, { color: theme.textSecondary }]}>
+              {dish}
+            </Text>
+          </View>
+        ))}
       </View>
     </View>
-    <Text style={styles.mealItems}>{items}</Text>
-  </Card>
+  </View>
 );
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
-    paddingTop: 48,
-    paddingBottom: 30,
+    padding: SPACING.md,
+    paddingBottom: SPACING.xl,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
   },
   screenTitle: {
-    fontSize: typography.fontSizes.xxl,
-    fontWeight: typography.fontWeights.bold,
-    color: colors.textPrimary,
-    marginBottom: 14,
+    ...TYPE_SCALE.headline,
+  },
+  fullMonthBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    minHeight: 38,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    gap: 5,
+  },
+  fullMonthText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   segmentContainer: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
     borderRadius: 14,
     padding: 4,
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   segmentBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    minHeight: 42,
     borderRadius: 10,
     gap: 6,
   },
-  segmentBtnActive: {
-    backgroundColor: colors.primaryLight,
-  },
   segmentText: {
-    fontSize: typography.fontSizes.sm,
-    fontWeight: typography.fontWeights.semibold,
-    color: colors.textSecondary,
-  },
-  segmentTextActive: {
-    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
   },
   daysScroll: {
-    marginBottom: 8,
+    marginBottom: SPACING.xs,
   },
   dayPill: {
     paddingVertical: 8,
     paddingHorizontal: 16,
+    minHeight: 38,
     borderRadius: 20,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-  },
-  dayPillActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dayPillText: {
-    fontSize: typography.fontSizes.xs + 1,
-    fontWeight: typography.fontWeights.semibold,
-    color: colors.textSecondary,
-  },
-  dayPillTextActive: {
-    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
   },
   specialBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.warningLight,
-    padding: 10,
-    borderRadius: 12,
-    marginBottom: 6,
+    padding: SPACING.sm,
+    borderRadius: RADII.sm,
+    marginTop: SPACING.xs,
+    marginBottom: 4,
     gap: 8,
     borderWidth: 1,
-    borderColor: '#FDE68A',
   },
   specialText: {
-    color: '#B45309',
-    fontSize: typography.fontSizes.xs + 1,
-    fontWeight: typography.fontWeights.semibold,
+    fontSize: 12,
+    fontWeight: '600',
+    flex: 1,
   },
   mealCard: {
-    marginVertical: 6,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginBottom: SPACING.sm,
+  },
+  mealImage: {
+    width: '100%',
+    height: 120,
+    backgroundColor: '#E2E8F0',
+  },
+  mealBody: {
+    padding: SPACING.md,
   },
   mealHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: SPACING.xs,
     gap: 10,
   },
   mealIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   mealTitle: {
-    fontSize: typography.fontSizes.md,
-    fontWeight: typography.fontWeights.bold,
-    color: colors.textPrimary,
+    ...TYPE_SCALE.subhead,
   },
   mealTiming: {
-    fontSize: 11,
-    color: colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '500',
   },
-  mealItems: {
-    fontSize: typography.fontSizes.sm,
-    color: colors.textPrimary,
+  dishList: {
+    gap: 3,
+    marginTop: 2,
+  },
+  dishRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+  },
+  bullet: {
+    fontSize: 14,
     lineHeight: 20,
+    fontWeight: '700',
+  },
+  dishText: {
+    ...TYPE_SCALE.body,
+    flex: 1,
+  },
+  emptyCard: {
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    padding: SPACING.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: SPACING.sm,
+  },
+  emptyText: {
+    ...TYPE_SCALE.body,
+    textAlign: 'center',
   },
   noticeCard: {
-    marginVertical: 6,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    padding: SPACING.md,
+    marginBottom: SPACING.sm,
   },
   noticeHeader: {
     flexDirection: 'row',
@@ -353,25 +542,14 @@ const styles = StyleSheet.create({
   },
   noticeDate: {
     fontSize: 11,
-    color: colors.textMuted,
   },
   noticeTitle: {
-    fontSize: typography.fontSizes.md,
-    fontWeight: typography.fontWeights.bold,
-    color: colors.textPrimary,
+    ...TYPE_SCALE.subhead,
     marginBottom: 4,
   },
   noticeContent: {
-    fontSize: typography.fontSizes.xs + 1,
-    color: colors.textSecondary,
-    lineHeight: 19,
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: colors.textMuted,
-    fontSize: typography.fontSizes.sm,
-    paddingVertical: 14,
+    ...TYPE_SCALE.body,
   },
 });
 
-export default MessNoticesScreen;
+export default StudentMessScreen;

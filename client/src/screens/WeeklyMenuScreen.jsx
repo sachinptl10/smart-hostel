@@ -5,6 +5,7 @@ import {
   FlatList,
   ScrollView,
   Pressable,
+  Image,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,6 +30,8 @@ const MEAL_SECTIONS = [
     icon: 'sunny-outline',
     timing: MEAL_TIMINGS.breakfast,
     color: '#F59E0B',
+    image:
+      'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=800&q=80',
   },
   {
     key: 'lunch',
@@ -36,6 +39,8 @@ const MEAL_SECTIONS = [
     icon: 'partly-sunny-outline',
     timing: MEAL_TIMINGS.lunch,
     color: '#10B981',
+    image:
+      'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80',
   },
   {
     key: 'dinner',
@@ -43,6 +48,8 @@ const MEAL_SECTIONS = [
     icon: 'moon-outline',
     timing: MEAL_TIMINGS.dinner,
     color: '#2563EB',
+    image:
+      'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80',
   },
 ];
 
@@ -280,7 +287,9 @@ const WeeklyMenuScreen = ({ navigation }) => {
                     { backgroundColor: theme.card, borderColor: theme.border },
                   ]}
                 >
-                  <View style={styles.mealCardHeader}>
+                  <Image source={{ uri: meal.image }} style={styles.mealImage} />
+                  <View style={styles.mealCardBody}>
+                    <View style={styles.mealCardHeader}>
                     <View style={styles.mealTitleRow}>
                       <View
                         style={[
@@ -318,24 +327,25 @@ const WeeklyMenuScreen = ({ navigation }) => {
                     </View>
                   </View>
 
-                  <View style={styles.dishList}>
-                    {dishes.map((dish, idx) => (
-                      <View key={`${dish}-${idx}`} style={styles.dishRow}>
-                        <Text
-                          style={[styles.bullet, { color: theme.primary }]}
-                        >
-                          •
-                        </Text>
-                        <Text
-                          style={[
-                            styles.dishText,
-                            { color: theme.textSecondary },
-                          ]}
-                        >
-                          {dish}
-                        </Text>
-                      </View>
-                    ))}
+                    <View style={styles.dishList}>
+                      {dishes.map((dish, idx) => (
+                        <View key={`${dish}-${idx}`} style={styles.dishRow}>
+                          <Text
+                            style={[styles.bullet, { color: theme.primary }]}
+                          >
+                            •
+                          </Text>
+                          <Text
+                            style={[
+                              styles.dishText,
+                              { color: theme.textSecondary },
+                            ]}
+                          >
+                            {dish}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
                   </View>
                 </View>
               );
@@ -439,8 +449,16 @@ const styles = StyleSheet.create({
   mealCard: {
     borderRadius: RADII.md,
     borderWidth: 1,
-    padding: SPACING.md,
+    overflow: 'hidden',
     marginBottom: SPACING.sm,
+  },
+  mealImage: {
+    width: '100%',
+    height: 116,
+    backgroundColor: '#E2E8F0',
+  },
+  mealCardBody: {
+    padding: SPACING.md,
   },
   mealCardHeader: {
     flexDirection: 'row',
