@@ -9,11 +9,15 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../constants/spacing';
 import { fetchStudentDashboardData } from '../constants/mockData';
+import { fetchMessOverview } from '../store/slices/messSlice';
+import { fetchComplaints } from '../store/slices/complaintSlice';
+import { fetchNotices } from '../store/slices/noticeSlice';
+import { fetchExpenses } from '../store/slices/expenseSlice';
 
 import Header from '../components/student/Header';
 import QuickActions from '../components/student/QuickActions';
@@ -49,8 +53,13 @@ const SectionTitleRow = ({ title, actionText, onPressAction }) => {
 };
 
 const StudentOverviewScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
   const theme = useThemeColors();
   const authUser = useSelector((state) => state.auth?.user);
+  const liveComplaints = useSelector((state) => state.complaints?.complaints || []);
+  const liveNotices = useSelector((state) => state.notices?.notices || []);
+  const liveUnreadCount = useSelector((state) => state.notices?.unreadCount || 0);
+  const liveExpenses = useSelector((state) => state.expenses?.expenses || []);
 
   const [dashboard, setDashboard] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,7 +82,13 @@ const StudentOverviewScreen = ({ navigation }) => {
       setIsLoading(true);
     }
     try {
-      const data = await fetchStudentDashboardData({ empty });
+      const [data] = await Promise.all([
+        fetchStudentDashboardData({ empty }),
+        dispatch(fetchMessOverview()).catch(() => {}),
+        dispatch(fetchComplaints()).catch(() => {}),
+        dispatch(fetchNotices()).catch(() => {}),
+        dispatch(fetchExpenses()).catch(() => {}),
+      ]);
       setDashboard(data);
     } finally {
       setIsLoading(false);
@@ -110,10 +125,53 @@ const StudentOverviewScreen = ({ navigation }) => {
 
   const room = dashboard?.room || null;
   const todayMenu = dashboard?.todayMenu || null;
-  const notices = dashboard?.notices || [];
-  const dues = dashboard?.dues || { amount: 0, status: 'Clear' };
-  const complaints = dashboard?.complaints || [];
-  const unreadCount = dashboard?.unreadNoticesCount || 0;
+
+  const notices = useMemo(() => {
+    if (liveNotices.length > 0) {
+      return liveNotices.map((n) => ({
+        id: n._id,
+        title: n.title,
+        content: n.content,
+        priority: n.category === 'Urgent' ? 'Urgent' : 'Info',
+        date: new Date(n.createdAt).toLocaleDateString(),
+        isNew: true,
+      }));
+    }
+    return dashboard?.notices || [];
+  }, [liveNotices, dashboard]);
+
+  const dues = useMemo(() => {
+    if (liveExpenses.length > 0) {
+      const latest = liveExpenses[0];
+      return {
+        amount: latest.totalAmount || 0,
+        status: latest.status === 'Paid' ? 'Clear' : 'Pending',
+      };
+    }
+    return dashboard?.dues || { amount: 0, status: 'Clear' };
+  }, [liveExpenses, dashboard]);
+
+  const complaints = useMemo(() => {
+    if (liveComplaints.length > 0) {
+      return liveComplaints.map((c) => ({
+        id: c._id,
+        title: c.title,
+        category: c.category,
+        roomNumber: c.roomNumber,
+        status:
+          c.status === 'Pending' || c.status === 'Assigned'
+            ? 'Open'
+            : c.status,
+        date: new Date(c.createdAt).toLocaleDateString(),
+      }));
+    }
+    return dashboard?.complaints || [];
+  }, [liveComplaints, dashboard]);
+
+  const unreadCount =
+    liveNotices.length > 0
+      ? liveUnreadCount
+      : dashboard?.unreadNoticesCount || 0;
 
   const isDataEmpty =
     !room && !todayMenu && notices.length === 0 && complaints.length === 0;

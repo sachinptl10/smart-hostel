@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../constants/spacing';
-import { fetchStudentDashboard } from '../store/slices/studentSlice';
+import { fetchMessOverview } from '../store/slices/messSlice';
+import { fetchNotices } from '../store/slices/noticeSlice';
 import {
   MEAL_TIMINGS,
   getMenuForDate,
@@ -51,12 +52,28 @@ const MEAL_IMAGES = {
     'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80',
 };
 
+const splitMenuString = (str = '') =>
+  str
+    .split(/\s*[+,]\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 const StudentMessScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const theme = useThemeColors();
-  const { notices: reduxNotices, isLoading } = useSelector(
-    (state) => state.student
+  const { weeklyMenu, isLoading: isMessLoading } = useSelector(
+    (state) => state.mess
   );
+  const { notices: liveNotices, isLoading: isNoticeLoading } = useSelector(
+    (state) => state.notices
+  );
+
+  const isLoading = isMessLoading || isNoticeLoading;
+
+  useEffect(() => {
+    dispatch(fetchMessOverview());
+    dispatch(fetchNotices());
+  }, [dispatch]);
 
   const [activeTab, setActiveTab] = useState('mess'); // 'mess' | 'notices'
   const [selectedDay, setSelectedDay] = useState(
@@ -68,10 +85,18 @@ const StudentMessScreen = ({ navigation }) => {
     [selectedDay]
   );
 
-  const selectedMenu = useMemo(
-    () => getMenuForDate(selectedDayMeta.iso),
-    [selectedDayMeta]
-  );
+  const selectedMenu = useMemo(() => {
+    const serverDay = weeklyMenu?.find((m) => m.dayOfWeek === selectedDay);
+    if (serverDay) {
+      return {
+        breakfast: splitMenuString(serverDay.breakfast),
+        lunch: splitMenuString(serverDay.lunch),
+        dinner: splitMenuString(serverDay.dinner),
+        specialNote: serverDay.specialNote,
+      };
+    }
+    return getMenuForDate(selectedDayMeta.iso);
+  }, [weeklyMenu, selectedDay, selectedDayMeta]);
 
   const selectedSpecial = useMemo(
     () => getSpecialForDate(selectedDayMeta.iso),
@@ -79,9 +104,9 @@ const StudentMessScreen = ({ navigation }) => {
   );
 
   const displayNotices = useMemo(() => {
-    if (reduxNotices && reduxNotices.length > 0) return reduxNotices;
+    if (liveNotices && liveNotices.length > 0) return liveNotices;
     return MOCK_NOTICES;
-  }, [reduxNotices]);
+  }, [liveNotices]);
 
   return (
     <SafeAreaView
@@ -93,7 +118,10 @@ const StudentMessScreen = ({ navigation }) => {
         refreshControl={
           <RefreshControl
             refreshing={isLoading}
-            onRefresh={() => dispatch(fetchStudentDashboard())}
+            onRefresh={() => {
+              dispatch(fetchMessOverview());
+              dispatch(fetchNotices());
+            }}
             tintColor={theme.primary}
           />
         }

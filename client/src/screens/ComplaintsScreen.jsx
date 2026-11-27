@@ -13,6 +13,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../constants/colors';
+import { BASE_API_URL } from '../config/axiosInstance';
 import {
   fetchComplaints,
   fetchMaintenanceStaff,
@@ -359,13 +360,20 @@ const ComplaintManagementScreen = () => {
                     showsHorizontalScrollIndicator={false}
                     style={{ marginTop: 8 }}
                   >
-                    {selectedComplaint.photos.map((uri, idx) => (
-                      <Image
-                        key={idx}
-                        source={{ uri }}
-                        style={styles.detailPhoto}
-                      />
-                    ))}
+                    {selectedComplaint.photos.map((uri, idx) => {
+                      const serverOrigin = BASE_API_URL.replace(/\/api$/, '');
+                      const resolvedUri =
+                        uri && uri.startsWith('/uploads')
+                          ? `${serverOrigin}${uri}`
+                          : uri;
+                      return (
+                        <Image
+                          key={idx}
+                          source={{ uri: resolvedUri }}
+                          style={styles.detailPhoto}
+                        />
+                      );
+                    })}
                   </ScrollView>
                 </View>
               ) : null}

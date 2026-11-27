@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
+import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
@@ -71,8 +72,15 @@ export const mealStatus = (date = new Date()) => {
   return { statuses, defaultKey, isTomorrowMode: afterDinner };
 };
 
+const splitDishes = (str = '') =>
+  str
+    .split(/\s*[+,]\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 const MessMenuCard = () => {
   const theme = useThemeColors();
+  const weeklyMenu = useSelector((state) => state.mess?.weeklyMenu || []);
   const { statuses, defaultKey, isTomorrowMode } = useMemo(
     () => mealStatus(),
     []
@@ -97,7 +105,22 @@ const MessMenuCard = () => {
     [displayDate]
   );
 
-  const menu = useMemo(() => getMenuForDate(displayDate), [displayDate]);
+  const weekdayName = useMemo(
+    () => displayDate.toLocaleDateString('en-US', { weekday: 'long' }),
+    [displayDate]
+  );
+
+  const menu = useMemo(() => {
+    const serverDay = weeklyMenu.find((m) => m.dayOfWeek === weekdayName);
+    if (serverDay) {
+      return {
+        breakfast: splitDishes(serverDay.breakfast),
+        lunch: splitDishes(serverDay.lunch),
+        dinner: splitDishes(serverDay.dinner),
+      };
+    }
+    return getMenuForDate(displayDate);
+  }, [weeklyMenu, weekdayName, displayDate]);
   const special = useMemo(() => getSpecialForDate(displayDate), [displayDate]);
 
   const selectedMeal =

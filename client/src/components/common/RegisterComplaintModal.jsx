@@ -8,11 +8,14 @@ import {
   Image,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../../constants/colors';
+import { BASE_API_URL } from '../../config/axiosInstance';
+import { complaintApi } from '../../config/complaintApi';
 import { createComplaintThunk } from '../../store/slices/complaintSlice';
 import CustomInput from './CustomInput';
 import CustomButton from './CustomButton';
@@ -31,6 +34,11 @@ const RegisterComplaintModal = ({ visible, onClose, onSuccess }) => {
   const [category, setCategory] = useState('Electrical');
   const [priority, setPriority] = useState('Medium');
   const [photos, setPhotos] = useState([]);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
+  const serverOrigin = BASE_API_URL.replace(/\/api$/, '');
+  const resolvePhotoUri = (p) =>
+    p && p.startsWith('/uploads') ? `${serverOrigin}${p}` : p;
 
   const handlePickImage = async (useCamera = false) => {
     try {
@@ -50,22 +58,30 @@ const RegisterComplaintModal = ({ visible, onClose, onSuccess }) => {
         ? await ImagePicker.launchCameraAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
-            quality: 0.4,
-            base64: true,
+            quality: 0.6,
           })
         : await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
-            quality: 0.4,
-            base64: true,
+            quality: 0.6,
           });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
-        const dataUri = asset.base64
-          ? `data:image/jpeg;base64,${asset.base64}`
-          : asset.uri;
-        setPhotos((prev) => [...prev, dataUri].slice(0, 3));
+        setIsUploadingPhoto(true);
+        try {
+          const uploaded = await complaintApi.uploadPhoto(asset.uri);
+          if (uploaded?.url) {
+            setPhotos((prev) => [...prev, uploaded.url].slice(0, 3));
+          }
+        } catch (uploadErr) {
+          Alert.alert(
+            'Upload Failed',
+            uploadErr.message || 'Could not upload photo to server'
+          );
+        } finally {
+          setIsUploadingPhoto(false);
+        }
       }
     } catch (error) {
       Alert.alert('Image Error', error.message || 'Could not select image');
@@ -220,6 +236,15 @@ const RegisterComplaintModal = ({ visible, onClose, onSuccess }) => {
               </TouchableOpacity>
             </View>
 
+            {isUploadingPhoto ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 6 }}>
+                <ActivityIndicator size="small" color={colors.primaryLight} />
+                <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+                  Uploading photo...
+                </Text>
+              </View>
+            ) : null}
+
             {photos.length > 0 ? (
               <ScrollView
                 horizontal
@@ -228,7 +253,10 @@ const RegisterComplaintModal = ({ visible, onClose, onSuccess }) => {
               >
                 {photos.map((uri, idx) => (
                   <View key={idx} style={styles.thumbWrapper}>
-                    <Image source={{ uri }} style={styles.thumbImage} />
+                    <Image
+                      source={{ uri: resolvePhotoUri(uri) }}
+                      style={styles.thumbImage}
+                    />
                     <TouchableOpacity
                       style={styles.removePhotoBtn}
                       onPress={() => removePhoto(idx)}

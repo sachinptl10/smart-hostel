@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,8 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography } from '../constants/colors';
-import { fetchStudentDashboard } from '../store/slices/studentSlice';
+import { fetchExpenses } from '../store/slices/expenseSlice';
+import { fetchComplaints } from '../store/slices/complaintSlice';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import CustomButton from '../components/common/CustomButton';
@@ -18,9 +19,24 @@ import RegisterComplaintModal from '../components/common/RegisterComplaintModal'
 
 const ExpensesComplaintsScreen = () => {
   const dispatch = useDispatch();
-  const { expenses, complaints, isLoading } = useSelector(
-    (state) => state.student
+  const { expenses, isLoading: expLoading } = useSelector(
+    (state) => state.expenses
   );
+  const { complaints, isLoading: compLoading } = useSelector(
+    (state) => state.complaints
+  );
+
+  const isLoading = expLoading || compLoading;
+
+  useEffect(() => {
+    dispatch(fetchExpenses());
+    dispatch(fetchComplaints());
+  }, [dispatch]);
+
+  const handleRefresh = () => {
+    dispatch(fetchExpenses());
+    dispatch(fetchComplaints());
+  };
 
   const [activeTab, setActiveTab] = useState('expenses'); // 'expenses' | 'complaints'
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -30,10 +46,7 @@ const ExpensesComplaintsScreen = () => {
       style={styles.container}
       contentContainerStyle={styles.content}
       refreshControl={
-        <RefreshControl
-          refreshing={isLoading}
-          onRefresh={() => dispatch(fetchStudentDashboard())}
-        />
+        <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
       }
       showsVerticalScrollIndicator={false}
     >
@@ -174,6 +187,19 @@ const ExpensesComplaintsScreen = () => {
                     </Text>
                   </View>
                 ) : null}
+
+                {comp.resolutionNotes ? (
+                  <View style={[styles.assignedBox, { backgroundColor: colors.successLight }]}>
+                    <Ionicons
+                      name="checkmark-done-outline"
+                      size={14}
+                      color={colors.success}
+                    />
+                    <Text style={[styles.assignedText, { color: '#047857' }]}>
+                      Note: {comp.resolutionNotes}
+                    </Text>
+                  </View>
+                ) : null}
               </Card>
             ))
           ) : (
@@ -187,7 +213,7 @@ const ExpensesComplaintsScreen = () => {
       <RegisterComplaintModal
         visible={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}
-        onSuccess={() => dispatch(fetchStudentDashboard())}
+        onSuccess={() => dispatch(fetchComplaints())}
       />
     </ScrollView>
   );

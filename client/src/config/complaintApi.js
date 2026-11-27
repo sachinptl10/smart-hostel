@@ -11,6 +11,26 @@ export const complaintApi = {
     return response.data;
   },
 
+  uploadPhoto: async (imageUri) => {
+    const filename = imageUri.split('/').pop() || `photo-${Date.now()}.jpg`;
+    const match = /\.(\w+)$/.exec(filename);
+    const type = match ? `image/${match[1]}` : 'image/jpeg';
+
+    const formData = new FormData();
+    formData.append('photo', {
+      uri: imageUri,
+      name: filename,
+      type,
+    });
+
+    const response = await axiosInstance.post('/complaints/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data; // { success: true, url: '/uploads/complaints/...' }
+  },
+
   createComplaint: async (complaintData) => {
     const response = await axiosInstance.post('/complaints', complaintData);
     return response.data;
