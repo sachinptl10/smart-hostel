@@ -3,37 +3,31 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../../constants/spacing';
+import {
+  MEAL_TIMINGS,
+  getMenuForDate,
+  getSpecialForDate,
+} from '../../constants/messMenu';
 
 const MEALS = [
   {
     key: 'breakfast',
     label: 'Breakfast',
-    icon: 'sunny-outline',
-    timing: '7:30 – 9:30 AM',
+    timing: MEAL_TIMINGS.breakfast,
     startMin: 7 * 60 + 30,  // 450
     endMin: 9 * 60 + 30,    // 570
   },
   {
     key: 'lunch',
     label: 'Lunch',
-    icon: 'partly-sunny-outline',
-    timing: '12:30 – 2:30 PM',
+    timing: MEAL_TIMINGS.lunch,
     startMin: 12 * 60 + 30, // 750
     endMin: 14 * 60 + 30,   // 870
   },
   {
-    key: 'snacks',
-    label: 'Snacks',
-    icon: 'cafe-outline',
-    timing: '5:00 – 6:00 PM',
-    startMin: 17 * 60,      // 1020
-    endMin: 18 * 60,        // 1080
-  },
-  {
     key: 'dinner',
     label: 'Dinner',
-    icon: 'moon-outline',
-    timing: '8:00 – 9:30 PM',
+    timing: MEAL_TIMINGS.dinner,
     startMin: 20 * 60,      // 1200
     endMin: 21 * 60 + 30,   // 1290
   },
@@ -42,22 +36,25 @@ const MEALS = [
 export const mealStatus = (date = new Date()) => {
   const nowMin = date.getHours() * 60 + date.getMinutes();
 
-  // Check if any meal is currently being served
   const current = MEALS.find(
     (m) => nowMin >= m.startMin && nowMin <= m.endMin
   );
 
-  // Find the upcoming meal
-  const upcoming =
-    MEALS.find((m) => m.startMin > nowMin) || MEALS[0];
+  // After dinner ends (> 21:30), default to Tomorrow's Breakfast
+  const afterDinner = nowMin > MEALS[MEALS.length - 1].endMin;
+  const upcoming = afterDinner
+    ? MEALS[0]
+    : MEALS.find((m) => m.startMin > nowMin) || MEALS[0];
 
   const statuses = {};
   MEALS.forEach((m) => {
     if (current && current.key === m.key) {
       statuses[m.key] = 'Now';
+    } else if (!current && afterDinner && m.key === 'breakfast') {
+      statuses[m.key] = 'Tomorrow';
     } else if (!current && upcoming.key === m.key) {
       statuses[m.key] = 'Next';
-    } else if (current && upcoming.key === m.key) {
+    } else if (current && upcoming.key === m.key && !afterDinner) {
       statuses[m.key] = 'Next';
     } else {
       statuses[m.key] = null;
@@ -65,20 +62,42 @@ export const mealStatus = (date = new Date()) => {
   });
 
   const defaultKey = current ? current.key : upcoming.key;
-  return { statuses, defaultKey };
+  return { statuses, defaultKey, isTomorrowMode: afterDinner };
 };
 
-const MessMenuCard = ({ menu }) => {
+const MessMenuCard = () => {
   const theme = useThemeColors();
-  const { statuses, defaultKey } = useMemo(() => mealStatus(), []);
+  const { statuses, defaultKey, isTomorrowMode } = useMemo(
+    () => mealStatus(),
+    []
+  );
   const [selectedMealKey, setSelectedMealKey] = useState(defaultKey);
 
-  if (!menu) return null;
+  const displayDate = useMemo(() => {
+    const d = new Date();
+    if (isTomorrowMode) {
+      d.setDate(d.getDate() + 1);
+    }
+    return d;
+  }, [isTomorrowMode]);
+
+  const dateLabel = useMemo(
+    () =>
+      displayDate.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+      }),
+    [displayDate]
+  );
+
+  const menu = useMemo(() => getMenuForDate(displayDate), [displayDate]);
+  const special = useMemo(() => getSpecialForDate(displayDate), [displayDate]);
 
   const selectedMeal =
     MEALS.find((m) => m.key === selectedMealKey) || MEALS[0];
   const selectedBadge = statuses[selectedMeal.key];
-  const mealItems = menu[selectedMeal.key] || 'Menu not updated';
+  const dishes = menu ? menu[selectedMeal.key] || [] : [];
 
   return (
     <View
@@ -88,16 +107,16 @@ const MessMenuCard = ({ menu }) => {
         { backgroundColor: theme.card, borderColor: theme.border },
       ]}
     >
-      {/* Card Day Header (single link lives in SectionHeader above) */}
+      {/* Card Header */}
       <View style={styles.headerRow}>
         <View style={styles.dayRow}>
           <Ionicons name="restaurant" size={16} color={theme.primary} />
           <Text style={[styles.dayText, { color: theme.textPrimary }]}>
-            {menu.dayOfWeek}
+            {dateLabel}
           </Text>
         </View>
 
-        {selectedBadge ? (
+        {menu && selectedBadge ? (
           <View
             style={[
               styles.statusBadge,
@@ -105,6 +124,8 @@ const MessMenuCard = ({ menu }) => {
                 backgroundColor:
                   selectedBadge === 'Now'
                     ? theme.successLight
+                    : selectedBadge === 'Tomorrow'
+                    ? theme.warningLight
                     : theme.accentLight,
               },
             ]}
@@ -116,6 +137,8 @@ const MessMenuCard = ({ menu }) => {
                   color:
                     selectedBadge === 'Now'
                       ? theme.successText
+                      : selectedBadge === 'Tomorrow'
+                      ? theme.warningText
                       : theme.primary,
                 },
               ]}
@@ -126,83 +149,139 @@ const MessMenuCard = ({ menu }) => {
         ) : null}
       </View>
 
-      {/* All 4 Meal Chips in One Row */}
-      <View style={styles.chipsRow}>
-        {MEALS.map((meal) => {
-          const isSelected = meal.key === selectedMealKey;
-          const badge = statuses[meal.key];
-
-          return (
-            <Pressable
-              key={meal.key}
-              style={({ pressed }) => [
-                styles.mealChip,
-                {
-                  backgroundColor: isSelected
-                    ? theme.primary
-                    : theme.surfaceAlt,
-                  borderColor: isSelected ? theme.primary : theme.border,
-                },
-                pressed && styles.pressed,
-              ]}
-              onPress={() => setSelectedMealKey(meal.key)}
-              accessibilityRole="button"
-              accessibilityLabel={`${meal.label} menu${badge ? `, ${badge}` : ''}`}
-            >
-              <Text
-                style={[
-                  styles.mealChipText,
-                  { color: isSelected ? '#FFFFFF' : theme.textSecondary },
-                ]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-              >
-                {meal.label}
-              </Text>
-              {badge ? (
-                <Text
-                  style={[
-                    styles.miniBadge,
-                    {
-                      color: isSelected
-                        ? '#DBEAFE'
-                        : badge === 'Now'
-                        ? theme.successText
-                        : theme.primary,
-                    },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {badge}
-                </Text>
-              ) : null}
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Selected Meal Details */}
-      <View
-        style={[
-          styles.detailBox,
-          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
-        ]}
-      >
-        <View style={styles.timingRow}>
-          <Text style={[styles.mealTitle, { color: theme.textPrimary }]}>
-            {selectedMeal.label}
+      {!menu ? (
+        <View
+          style={[
+            styles.emptyBox,
+            { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+          ]}
+        >
+          <Ionicons
+            name="document-text-outline"
+            size={24}
+            color={theme.textMuted}
+          />
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+            Menu not published for this day
           </Text>
-          <View style={styles.timingBadge}>
-            <Ionicons name="time-outline" size={13} color={theme.textMuted} />
-            <Text style={[styles.timingText, { color: theme.textMuted }]}>
-              {selectedMeal.timing}
-            </Text>
-          </View>
         </View>
-        <Text style={[styles.itemsText, { color: theme.textSecondary }]}>
-          {mealItems}
-        </Text>
-      </View>
+      ) : (
+        <>
+          {/* 3 Meal Chips in One Row */}
+          <View style={styles.chipsRow}>
+            {MEALS.map((meal) => {
+              const isSelected = meal.key === selectedMealKey;
+              const badge = statuses[meal.key];
+
+              return (
+                <Pressable
+                  key={meal.key}
+                  style={({ pressed }) => [
+                    styles.mealChip,
+                    {
+                      backgroundColor: isSelected
+                        ? theme.primary
+                        : theme.surfaceAlt,
+                      borderColor: isSelected ? theme.primary : theme.border,
+                    },
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => setSelectedMealKey(meal.key)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${meal.label} menu${badge ? `, ${badge}` : ''}`}
+                >
+                  <Text
+                    style={[
+                      styles.mealChipText,
+                      { color: isSelected ? '#FFFFFF' : theme.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {meal.label}
+                  </Text>
+                  {badge ? (
+                    <Text
+                      style={[
+                        styles.miniBadge,
+                        {
+                          color: isSelected
+                            ? '#DBEAFE'
+                            : badge === 'Now'
+                            ? theme.successText
+                            : badge === 'Tomorrow'
+                            ? theme.warningText
+                            : theme.primary,
+                        },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {badge}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Dishes Bullet List & Timing */}
+          <View
+            style={[
+              styles.detailBox,
+              { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+            ]}
+          >
+            <View style={styles.timingRow}>
+              <Text style={[styles.mealTitle, { color: theme.textPrimary }]}>
+                {selectedMeal.label}
+              </Text>
+              <View style={styles.timingBadge}>
+                <Ionicons
+                  name="time-outline"
+                  size={13}
+                  color={theme.textMuted}
+                />
+                <Text style={[styles.timingText, { color: theme.textMuted }]}>
+                  {selectedMeal.timing}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.dishList}>
+              {dishes.map((dish, idx) => (
+                <View key={`${dish}-${idx}`} style={styles.dishRow}>
+                  <Text style={[styles.bullet, { color: theme.primary }]}>•</Text>
+                  <Text
+                    style={[styles.dishText, { color: theme.textSecondary }]}
+                  >
+                    {dish}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Sunday Special Row */}
+          {special ? (
+            <View
+              style={[
+                styles.specialRow,
+                {
+                  backgroundColor: theme.warningLight,
+                  borderColor: theme.warning,
+                },
+              ]}
+            >
+              <Ionicons name="star" size={15} color={theme.warningText} />
+              <Text
+                style={[styles.specialText, { color: theme.warningText }]}
+              >
+                Sunday special: {special.savory} + {special.sweet}
+              </Text>
+            </View>
+          ) : null}
+        </>
+      )}
     </View>
   );
 };
@@ -237,15 +316,28 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
+  emptyBox: {
+    borderRadius: RADII.sm,
+    borderWidth: 1,
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xs,
+  },
+  emptyText: {
+    ...TYPE_SCALE.body,
+    textAlign: 'center',
+  },
   chipsRow: {
     flexDirection: 'row',
-    gap: 6,
+    gap: SPACING.xs,
     marginBottom: SPACING.sm,
   },
   mealChip: {
     flex: 1,
     minHeight: 44,
-    paddingHorizontal: 6,
+    paddingHorizontal: SPACING.xs,
     paddingVertical: 6,
     borderRadius: RADII.sm,
     borderWidth: 1,
@@ -257,7 +349,7 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   mealChipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -276,7 +368,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: SPACING.xs,
   },
   mealTitle: {
     fontSize: 14,
@@ -291,8 +383,37 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
   },
-  itemsText: {
+  dishList: {
+    gap: 4,
+  },
+  dishRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+  },
+  bullet: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '700',
+  },
+  dishText: {
     ...TYPE_SCALE.body,
+    flex: 1,
+  },
+  specialRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+    marginTop: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.sm,
+    borderWidth: 1,
+  },
+  specialText: {
+    fontSize: 12,
+    fontWeight: '600',
+    flex: 1,
   },
 });
 

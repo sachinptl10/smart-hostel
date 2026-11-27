@@ -275,19 +275,9 @@ const StudentOverviewScreen = ({ navigation }) => {
             <SectionTitleRow
               title="Today's Mess Menu"
               actionText="Weekly menu"
-              onPressAction={() => navigation.navigate('Mess')}
+              onPressAction={() => navigation.navigate('WeeklyMenu')}
             />
-            {todayMenu ? (
-              <MessMenuCard menu={todayMenu} />
-            ) : (
-              <EmptyState
-                icon="restaurant-outline"
-                title="No Mess Menu Loaded"
-                message="Today's meal schedule hasn't been published yet."
-                actionLabel="Load Sample Data"
-                onActionPress={handleLoadSampleData}
-              />
-            )}
+            <MessMenuCard />
 
             {/* Hostel Notices */}
             <SectionTitleRow

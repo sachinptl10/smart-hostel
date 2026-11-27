@@ -12,6 +12,7 @@ import StudentNavigator from './StudentNavigator';
 import AdminNavigator from './AdminNavigator';
 import MaintenanceNavigator from './MaintenanceNavigator';
 import AttendanceScreen from '../screens/AttendanceScreen';
+import WeeklyMenuScreen from '../screens/WeeklyMenuScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -56,6 +57,10 @@ const AppNavigator = () => {
             <Stack.Screen
               name="StudentAttendance"
               component={AttendanceScreen}
+            />
+            <Stack.Screen
+              name="WeeklyMenu"
+              component={WeeklyMenuScreen}
             />
           </>
         )}
