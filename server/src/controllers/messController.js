@@ -55,6 +55,32 @@ const getMessOverview = async (req, res) => {
           )
         : 0;
 
+    // Aggregate dish-specific ratings
+    const dishMap = {};
+    feedbacks.forEach((f) => {
+      if (f.dishName && f.dishName.trim()) {
+        const key = f.dishName.trim();
+        if (!dishMap[key]) {
+          dishMap[key] = { dishName: key, total: 0, count: 0 };
+        }
+        dishMap[key].total += f.rating;
+        dishMap[key].count += 1;
+      }
+    });
+
+    const dishList = Object.values(dishMap).map((d) => ({
+      dishName: d.dishName,
+      avgRating: Number((d.total / d.count).toFixed(1)),
+      count: d.count,
+    }));
+
+    const topDishes = [...dishList]
+      .sort((a, b) => b.avgRating - a.avgRating || b.count - a.count)
+      .slice(0, 3);
+    const lowestDishes = [...dishList]
+      .sort((a, b) => a.avgRating - b.avgRating || b.count - a.count)
+      .slice(0, 3);
+
     return res.status(200).json({
       success: true,
       data: {
@@ -63,6 +89,7 @@ const getMessOverview = async (req, res) => {
         messExpenses,
         feedbacks,
         averageRating,
+        dishStats: { topDishes, lowestDishes },
       },
     });
   } catch (error) {
@@ -183,7 +210,13 @@ const addMessExpense = async (req, res) => {
  */
 const submitFeedback = async (req, res) => {
   try {
-    const { mealType = 'Overall', rating, comment } = req.body;
+    const {
+      mealType = 'Overall',
+      rating,
+      comment,
+      dishName = '',
+      menuDate = '',
+    } = req.body;
     const parsedRating = Number(rating);
 
     if (!parsedRating || parsedRating < 1 || parsedRating > 5) {
@@ -202,6 +235,8 @@ const submitFeedback = async (req, res) => {
     const feedback = await MessFeedback.create({
       student: req.user._id,
       mealType,
+      dishName: dishName.trim(),
+      menuDate: menuDate.trim(),
       rating: parsedRating,
       comment: comment.trim(),
     });

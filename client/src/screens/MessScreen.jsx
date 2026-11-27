@@ -56,6 +56,7 @@ const MessManagementScreen = () => {
     messExpenses,
     feedbacks,
     averageRating,
+    dishStats,
     isLoading,
     isSubmitting,
   } = useSelector((state) => state.mess);
@@ -392,11 +393,63 @@ const MessManagementScreen = () => {
               style={{ marginVertical: 10 }}
             />
 
+            {dishStats?.topDishes?.length > 0 ? (
+              <Card style={{ marginVertical: 6 }}>
+                <Text style={styles.dishStatsHeading}>
+                  Top-Rated Dishes
+                </Text>
+                {dishStats.topDishes.map((d) => (
+                  <View key={`top-${d.dishName}`} style={styles.dishStatRow}>
+                    <Text style={styles.dishStatName}>{d.dishName}</Text>
+                    <Text style={styles.dishStatScore}>
+                      ⭐ {d.avgRating} ({d.count})
+                    </Text>
+                  </View>
+                ))}
+                {dishStats.lowestDishes?.length > 0 ? (
+                  <>
+                    <View style={styles.divider} />
+                    <Text
+                      style={[
+                        styles.dishStatsHeading,
+                        { color: colors.danger },
+                      ]}
+                    >
+                      Needs Improvement
+                    </Text>
+                    {dishStats.lowestDishes.map((d) => (
+                      <View
+                        key={`low-${d.dishName}`}
+                        style={styles.dishStatRow}
+                      >
+                        <Text style={styles.dishStatName}>{d.dishName}</Text>
+                        <Text
+                          style={[
+                            styles.dishStatScore,
+                            { color: colors.danger },
+                          ]}
+                        >
+                          ⭐ {d.avgRating} ({d.count})
+                        </Text>
+                      </View>
+                    ))}
+                  </>
+                ) : null}
+              </Card>
+            ) : null}
+
             {feedbacks.length > 0 ? (
               feedbacks.map((fb) => (
                 <Card key={fb._id} style={{ marginVertical: 6 }}>
                   <View style={styles.fbTop}>
-                    <StatusBadge label={fb.mealType} />
+                    <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', flex: 1 }}>
+                      <StatusBadge label={fb.mealType} />
+                      {fb.dishName ? (
+                        <View style={styles.dishTag}>
+                          <Text style={styles.dishTagText}>{fb.dishName}</Text>
+                        </View>
+                      ) : null}
+                    </View>
                     <View style={styles.starsRow}>
                       {[1, 2, 3, 4, 5].map((s) => (
                         <Ionicons
@@ -911,6 +964,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     marginBottom: 16,
+  },
+  dishStatsHeading: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.successText || '#047857',
+    textTransform: 'uppercase',
+    marginBottom: 6,
+  },
+  dishStatRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+  },
+  dishStatName: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  dishStatScore: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.primary,
+  },
+  dishTag: {
+    backgroundColor: colors.accentLight,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  dishTagText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.primary,
   },
 });
 

@@ -12,6 +12,16 @@ const messFeedbackSchema = new mongoose.Schema(
       enum: ['Breakfast', 'Lunch', 'Snacks', 'Dinner', 'Overall'],
       default: 'Overall',
     },
+    dishName: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    menuDate: {
+      type: String, // YYYY-MM-DD
+      default: '',
+      trim: true,
+    },
     rating: {
       type: Number,
       required: true,

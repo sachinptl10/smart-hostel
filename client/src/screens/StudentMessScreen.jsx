@@ -23,6 +23,7 @@ import {
 import { MOCK_NOTICES } from '../constants/mockData';
 import StatusBadge from '../components/common/StatusBadge';
 import MealOptInCard from '../components/mess/MealOptInCard';
+import DishRatingModal from '../components/mess/DishRatingModal';
 
 const DAYS = [
   { label: 'Mon', full: 'Monday', iso: '2026-11-23' },
@@ -80,6 +81,7 @@ const StudentMessScreen = ({ navigation }) => {
   const [selectedDay, setSelectedDay] = useState(
     JS_DAY_MAP[new Date().getDay()]
   );
+  const [ratingTarget, setRatingTarget] = useState(null); // { mealType, dishes }
 
   const selectedDayMeta = useMemo(
     () => DAYS.find((d) => d.full === selectedDay) || DAYS[0],
@@ -287,6 +289,12 @@ const StudentMessScreen = ({ navigation }) => {
                   timing={MEAL_TIMINGS.breakfast}
                   dishes={selectedMenu.breakfast}
                   theme={theme}
+                  onRate={() =>
+                    setRatingTarget({
+                      mealType: 'Breakfast',
+                      dishes: selectedMenu.breakfast,
+                    })
+                  }
                 />
                 <MealCard
                   imageUri={MEAL_IMAGES.lunch}
@@ -296,6 +304,12 @@ const StudentMessScreen = ({ navigation }) => {
                   timing={MEAL_TIMINGS.lunch}
                   dishes={selectedMenu.lunch}
                   theme={theme}
+                  onRate={() =>
+                    setRatingTarget({
+                      mealType: 'Lunch',
+                      dishes: selectedMenu.lunch,
+                    })
+                  }
                 />
                 <MealCard
                   imageUri={MEAL_IMAGES.dinner}
@@ -305,6 +319,12 @@ const StudentMessScreen = ({ navigation }) => {
                   timing={MEAL_TIMINGS.dinner}
                   dishes={selectedMenu.dinner}
                   theme={theme}
+                  onRate={() =>
+                    setRatingTarget({
+                      mealType: 'Dinner',
+                      dishes: selectedMenu.dinner,
+                    })
+                  }
                 />
               </View>
             ) : (
@@ -365,6 +385,14 @@ const StudentMessScreen = ({ navigation }) => {
           </View>
         )}
       </ScrollView>
+
+      <DishRatingModal
+        visible={!!ratingTarget}
+        onClose={() => setRatingTarget(null)}
+        mealType={ratingTarget?.mealType}
+        dishes={ratingTarget?.dishes || []}
+        menuDate={selectedDayMeta.iso}
+      />
     </SafeAreaView>
   );
 };
@@ -377,6 +405,7 @@ const MealCard = ({
   timing,
   dishes = [],
   theme,
+  onRate,
 }) => (
   <View
     style={[
@@ -399,6 +428,22 @@ const MealCard = ({
             {timing}
           </Text>
         </View>
+        {onRate ? (
+          <TouchableOpacity
+            style={[
+              styles.rateBtn,
+              { backgroundColor: theme.warningLight, borderColor: theme.warning },
+            ]}
+            onPress={onRate}
+            accessibilityRole="button"
+            accessibilityLabel={`Rate ${title} dishes`}
+          >
+            <Ionicons name="star" size={13} color={theme.warningText} />
+            <Text style={[styles.rateBtnText, { color: theme.warningText }]}>
+              Rate
+            </Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <View style={styles.dishList}>
@@ -528,6 +573,19 @@ const styles = StyleSheet.create({
   mealTiming: {
     fontSize: 12,
     fontWeight: '500',
+  },
+  rateBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    minHeight: 34,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    gap: 4,
+  },
+  rateBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   dishList: {
     gap: 3,

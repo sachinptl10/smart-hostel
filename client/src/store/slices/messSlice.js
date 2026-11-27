@@ -101,6 +101,7 @@ const initialState = {
   messExpenses: [],
   feedbacks: [],
   averageRating: 0,
+  dishStats: { topDishes: [], lowestDishes: [] },
   mealPreferences: {
     date: '',
     totalStudents: 0,
@@ -133,6 +134,10 @@ const messSlice = createSlice({
         state.messExpenses = action.payload.messExpenses || [];
         state.feedbacks = action.payload.feedbacks || [];
         state.averageRating = action.payload.averageRating || 0;
+        state.dishStats = action.payload.dishStats || {
+          topDishes: [],
+          lowestDishes: [],
+        };
       })
       .addCase(fetchMessOverview.rejected, (state, action) => {
         state.isLoading = false;
