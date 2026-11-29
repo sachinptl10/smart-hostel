@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../constants/colors';
 import { SPACING, RADII, TYPE_SCALE, SHADOWS } from '../constants/spacing';
@@ -276,11 +277,12 @@ const WeeklyMenuScreen = ({ navigation }) => {
               </View>
             ) : null}
 
-            {MEAL_SECTIONS.map((meal) => {
+            {MEAL_SECTIONS.map((meal, idx) => {
               const dishes = selectedMenu[meal.key] || [];
               return (
-                <View
-                  key={meal.key}
+                <Animated.View
+                  key={`${selectedIso}-${meal.key}`}
+                  entering={FadeInDown.duration(260).delay(idx * 55)}
                   style={[
                     styles.mealCard,
                     SHADOWS.soft,
@@ -347,7 +349,7 @@ const WeeklyMenuScreen = ({ navigation }) => {
                       ))}
                     </View>
                   </View>
-                </View>
+                </Animated.View>
               );
             })}
           </>

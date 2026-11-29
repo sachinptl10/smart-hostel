@@ -9,6 +9,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../constants/colors';
@@ -280,53 +281,63 @@ const StudentMessScreen = ({ navigation }) => {
 
             {/* Meal Cards with Dummy Food Images */}
             {selectedMenu ? (
-              <View style={{ marginTop: 8 }}>
-                <MealCard
-                  imageUri={MEAL_IMAGES.breakfast}
-                  icon="sunny-outline"
-                  iconColor="#F59E0B"
-                  title="Breakfast"
-                  timing={MEAL_TIMINGS.breakfast}
-                  dishes={selectedMenu.breakfast}
-                  theme={theme}
-                  onRate={() =>
-                    setRatingTarget({
-                      mealType: 'Breakfast',
-                      dishes: selectedMenu.breakfast,
-                    })
-                  }
-                />
-                <MealCard
-                  imageUri={MEAL_IMAGES.lunch}
-                  icon="partly-sunny-outline"
-                  iconColor="#10B981"
-                  title="Lunch"
-                  timing={MEAL_TIMINGS.lunch}
-                  dishes={selectedMenu.lunch}
-                  theme={theme}
-                  onRate={() =>
-                    setRatingTarget({
-                      mealType: 'Lunch',
-                      dishes: selectedMenu.lunch,
-                    })
-                  }
-                />
-                <MealCard
-                  imageUri={MEAL_IMAGES.dinner}
-                  icon="moon-outline"
-                  iconColor="#2563EB"
-                  title="Dinner"
-                  timing={MEAL_TIMINGS.dinner}
-                  dishes={selectedMenu.dinner}
-                  theme={theme}
-                  onRate={() =>
-                    setRatingTarget({
-                      mealType: 'Dinner',
-                      dishes: selectedMenu.dinner,
-                    })
-                  }
-                />
-              </View>
+              <Animated.View
+                key={selectedDay}
+                entering={FadeIn.duration(220)}
+                style={{ marginTop: 8 }}
+              >
+                <Animated.View entering={FadeInDown.duration(260).delay(30)}>
+                  <MealCard
+                    imageUri={MEAL_IMAGES.breakfast}
+                    icon="sunny-outline"
+                    iconColor="#F59E0B"
+                    title="Breakfast"
+                    timing={MEAL_TIMINGS.breakfast}
+                    dishes={selectedMenu.breakfast}
+                    theme={theme}
+                    onRate={() =>
+                      setRatingTarget({
+                        mealType: 'Breakfast',
+                        dishes: selectedMenu.breakfast,
+                      })
+                    }
+                  />
+                </Animated.View>
+                <Animated.View entering={FadeInDown.duration(260).delay(90)}>
+                  <MealCard
+                    imageUri={MEAL_IMAGES.lunch}
+                    icon="partly-sunny-outline"
+                    iconColor="#10B981"
+                    title="Lunch"
+                    timing={MEAL_TIMINGS.lunch}
+                    dishes={selectedMenu.lunch}
+                    theme={theme}
+                    onRate={() =>
+                      setRatingTarget({
+                        mealType: 'Lunch',
+                        dishes: selectedMenu.lunch,
+                      })
+                    }
+                  />
+                </Animated.View>
+                <Animated.View entering={FadeInDown.duration(260).delay(150)}>
+                  <MealCard
+                    imageUri={MEAL_IMAGES.dinner}
+                    icon="moon-outline"
+                    iconColor="#2563EB"
+                    title="Dinner"
+                    timing={MEAL_TIMINGS.dinner}
+                    dishes={selectedMenu.dinner}
+                    theme={theme}
+                    onRate={() =>
+                      setRatingTarget({
+                        mealType: 'Dinner',
+                        dishes: selectedMenu.dinner,
+                      })
+                    }
+                  />
+                </Animated.View>
+              </Animated.View>
             ) : (
               <View
                 style={[

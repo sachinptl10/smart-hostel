@@ -7,9 +7,11 @@ import {
   StyleSheet,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import { fetchExpenses } from '../store/slices/expenseSlice';
 import { fetchComplaints } from '../store/slices/complaintSlice';
 import Card from '../components/common/Card';
@@ -19,6 +21,7 @@ import RegisterComplaintModal from '../components/common/RegisterComplaintModal'
 
 const ExpensesComplaintsScreen = () => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { expenses, isLoading: expLoading } = useSelector(
     (state) => state.expenses
   );
@@ -42,18 +45,29 @@ const ExpensesComplaintsScreen = () => {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
-      }
-      showsVerticalScrollIndicator={false}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
     >
-      <Text style={styles.screenTitle}>Expenses & Complaints</Text>
+      <ScrollView
+        style={[styles.container, { backgroundColor: theme.background }]}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} />
+        }
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
+          Expenses & Complaints
+        </Text>
 
-      {/* Segmented Control */}
-      <View style={styles.segmentContainer}>
+        {/* Segmented Control */}
+        <View
+          style={[
+            styles.segmentContainer,
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
         <TouchableOpacity
           style={[
             styles.segmentBtn,
@@ -101,8 +115,12 @@ const ExpensesComplaintsScreen = () => {
 
       {activeTab === 'expenses' ? (
         expenses.length > 0 ? (
-          expenses.map((exp) => (
-            <Card key={exp._id} style={styles.card}>
+          expenses.map((exp, idx) => (
+            <Animated.View
+              key={exp._id}
+              entering={FadeInDown.duration(260).delay(idx * 45)}
+            >
+              <Card style={styles.card}>
               <View style={styles.cardTopRow}>
                 <View>
                   <Text style={styles.monthTitle}>{exp.month}</Text>
@@ -138,7 +156,8 @@ const ExpensesComplaintsScreen = () => {
                 <Text style={styles.totalLabel}>Total Monthly Amount</Text>
                 <Text style={styles.totalValue}>₹{exp.totalAmount}</Text>
               </View>
-            </Card>
+              </Card>
+            </Animated.View>
           ))
         ) : (
           <Card>
@@ -154,8 +173,12 @@ const ExpensesComplaintsScreen = () => {
             style={{ marginBottom: 12 }}
           />
           {complaints.length > 0 ? (
-            complaints.map((comp) => (
-              <Card key={comp._id} style={styles.card}>
+            complaints.map((comp, idx) => (
+              <Animated.View
+                key={comp._id}
+                entering={FadeInDown.duration(260).delay(idx * 45)}
+              >
+                <Card style={styles.card}>
                 <View style={styles.cardTopRow}>
                   <StatusBadge label={comp.status} />
                   <StatusBadge label={comp.priority} />
@@ -200,7 +223,8 @@ const ExpensesComplaintsScreen = () => {
                     </Text>
                   </View>
                 ) : null}
-              </Card>
+                </Card>
+              </Animated.View>
             ))
           ) : (
             <Card>
@@ -215,18 +239,20 @@ const ExpensesComplaintsScreen = () => {
         onClose={() => setIsRegisterOpen(false)}
         onSuccess={() => dispatch(fetchComplaints())}
       />
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
-    paddingTop: 48,
     paddingBottom: 30,
   },
   screenTitle: {

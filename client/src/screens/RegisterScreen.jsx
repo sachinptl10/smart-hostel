@@ -9,9 +9,10 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import { registerUser, clearAuthError, setSelectedRoleTab } from '../store/slices/authSlice';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
@@ -29,6 +30,7 @@ const SPECIALIZATIONS = [
 
 const RegisterScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { isLoading, error, selectedRoleTab } = useSelector((state) => state.auth);
 
   // Common form fields
@@ -123,7 +125,7 @@ const RegisterScreen = ({ navigation }) => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.keyboardView}
+      style={[styles.keyboardView, { backgroundColor: theme.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
@@ -132,23 +134,39 @@ const RegisterScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* Top Header */}
-        <View style={styles.topHeader}>
+        <Animated.View
+          entering={FadeInDown.duration(300)}
+          style={styles.topHeader}
+        >
           <TouchableOpacity
-            style={styles.backButton}
+            style={[
+              styles.backButton,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
             onPress={() => {
               dispatch(clearAuthError());
               navigation.goBack();
             }}
           >
-            <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
+            <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Create Account</Text>
-        </View>
+          <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
+            Create Account
+          </Text>
+        </Animated.View>
 
         {/* Card */}
-        <View style={styles.cardContainer}>
-          <Text style={styles.sectionHeader}>Join Smart Hostel</Text>
-          <Text style={styles.sectionSub}>
+        <Animated.View
+          entering={FadeInUp.duration(340).delay(70)}
+          style={[
+            styles.cardContainer,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <Text style={[styles.sectionHeader, { color: theme.textPrimary }]}>
+            Join Smart Hostel
+          </Text>
+          <Text style={[styles.sectionSub, { color: theme.textSecondary }]}>
             Register as a Student, Administrator, or Maintenance Staff
           </Text>
 
@@ -169,7 +187,7 @@ const RegisterScreen = ({ navigation }) => {
           {/* Common Fields */}
           <CustomInput
             label="Full Name"
-            placeholder="e.g. John Doe"
+            placeholder="e.g. Aarav Sharma"
             value={name}
             onChangeText={(txt) => setName(txt)}
             iconName="person-outline"
@@ -328,7 +346,7 @@ const RegisterScreen = ({ navigation }) => {
               <Text style={styles.loginLink}>Sign In</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Animated.View>
       </ScrollView>
 
       <Modal visible={isLoading} transparent animationType="fade">
