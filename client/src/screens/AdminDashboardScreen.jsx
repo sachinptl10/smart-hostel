@@ -136,7 +136,7 @@ const AdminDashboardScreen = ({ navigation }) => {
       >
         {/* Gradient Admin Header */}
         <LinearGradient
-          colors={['#1E1B4B', '#5B21B6']}
+          colors={['#2E1065', '#6D28D9']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.heroCard, SHADOWS.medium]}
