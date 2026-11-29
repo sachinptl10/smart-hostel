@@ -3,8 +3,12 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Dynamically resolve the laptop's LAN IP when running in Expo Go on a physical phone
+// Dynamically resolve API URL: EXPO_PUBLIC_API_URL (for EAS/Render builds) -> Expo Go LAN IP -> fallback
 const getApiBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+
   if (Platform.OS === 'web') {
     return 'http://localhost:5000/api';
   }

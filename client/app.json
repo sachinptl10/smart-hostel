@@ -5,17 +5,16 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#1e3a8a"
-    },
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sachinpatel.smarthostel"
     },
     "android": {
+      "package": "com.sachinpatel.smarthostel",
       "adaptiveIcon": {
-        "backgroundColor": "#1e3a8a"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#4F46E5"
       }
     },
     "web": {
@@ -23,7 +22,15 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Smart Hostel to access your photos to upload complaint and profile images.",
+          "cameraPermission": "Allow Smart Hostel to use your camera to capture complaint and profile photos."
+        }
+      ]
     ]
   }
 }
