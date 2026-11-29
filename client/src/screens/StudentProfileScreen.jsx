@@ -7,17 +7,25 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import * as ImagePicker from 'expo-image-picker';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, typography, useThemeColors } from '../constants/colors';
+import { BASE_API_URL } from '../config/axiosInstance';
 import { logoutUser } from '../store/slices/authSlice';
-import { updateStudentProfileThunk } from '../store/slices/studentSlice';
+import {
+  updateStudentProfileThunk,
+  uploadProfilePhotoThunk,
+} from '../store/slices/studentSlice';
 import Card from '../components/common/Card';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
+import AnimatedPressable from '../components/common/AnimatedPressable';
 
 const getInitials = (name) => {
   if (!name) return 'SP';
@@ -74,6 +82,72 @@ const StudentProfileScreen = () => {
     }
   };
 
+  const serverOrigin = BASE_API_URL.replace(/\/api$/, '');
+  const rawPhoto = activeUser?.profilePhoto || '';
+  const photoUrl = rawPhoto
+    ? rawPhoto.startsWith('http')
+      ? rawPhoto
+      : `${serverOrigin}${rawPhoto}`
+    : null;
+
+  const handlePickPhoto = async (source) => {
+    try {
+      const permission =
+        source === 'camera'
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (permission.status !== 'granted') {
+        Alert.alert(
+          'Permission Needed',
+          `Please allow ${source === 'camera' ? 'camera' : 'photo library'} access to update your profile picture.`
+        );
+        return;
+      }
+
+      const pickerResult =
+        source === 'camera'
+          ? await ImagePicker.launchCameraAsync({
+              mediaTypes: ['images'],
+              allowsEditing: true,
+              aspect: [1, 1],
+              quality: 0.7,
+            })
+          : await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ['images'],
+              allowsEditing: true,
+              aspect: [1, 1],
+              quality: 0.7,
+            });
+
+      if (pickerResult.canceled || !pickerResult.assets?.[0]?.uri) {
+        return;
+      }
+
+      await dispatch(
+        uploadProfilePhotoThunk(pickerResult.assets[0].uri)
+      ).unwrap();
+      Alert.alert('Updated', 'Your profile photo has been updated.');
+    } catch (err) {
+      Alert.alert('Upload Failed', err || 'Could not update profile photo.');
+    }
+  };
+
+  const handleOpenPhotoOptions = () => {
+    Alert.alert(
+      'Update Profile Photo',
+      'Choose how you want to set your profile picture',
+      [
+        { text: 'Take Photo (Camera)', onPress: () => handlePickPhoto('camera') },
+        {
+          text: 'Choose from Photos',
+          onPress: () => handlePickPhoto('gallery'),
+        },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
+  };
+
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: theme.background }]}
@@ -96,13 +170,43 @@ const StudentProfileScreen = () => {
         {/* Avatar & Name Header Card */}
         <Animated.View entering={FadeInDown.duration(300)}>
           <Card style={styles.heroCard}>
-            <View
-              style={[styles.avatarCircle, { backgroundColor: theme.primary }]}
+            <AnimatedPressable
+              onPress={handleOpenPhotoOptions}
+              disabled={isUpdating}
+              accessibilityLabel="Change profile photo"
+              style={styles.avatarWrap}
             >
-              <Text style={styles.avatarInitial}>
-                {getInitials(activeUser?.name)}
-              </Text>
-            </View>
+              <View
+                style={[styles.avatarCircle, { backgroundColor: theme.primary }]}
+              >
+                {photoUrl ? (
+                  <Image
+                    source={{ uri: photoUrl }}
+                    style={styles.avatarImage}
+                  />
+                ) : (
+                  <Text style={styles.avatarInitial}>
+                    {getInitials(activeUser?.name)}
+                  </Text>
+                )}
+                {isUpdating ? (
+                  <View style={styles.avatarLoadingOverlay}>
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  </View>
+                ) : null}
+              </View>
+              <View
+                style={[
+                  styles.cameraBadge,
+                  {
+                    backgroundColor: theme.roleStudent,
+                    borderColor: theme.surface,
+                  },
+                ]}
+              >
+                <Ionicons name="camera" size={14} color="#FFFFFF" />
+              </View>
+            </AnimatedPressable>
             <Text style={[styles.heroName, { color: theme.textPrimary }]}>
               {activeUser?.name}
             </Text>
@@ -253,14 +357,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 24,
   },
+  avatarWrap: {
+    position: 'relative',
+    marginBottom: 10,
+  },
   avatarCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  avatarLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatarInitial: {
     fontSize: 30,

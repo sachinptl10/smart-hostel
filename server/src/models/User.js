@@ -38,6 +38,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    profilePhoto: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     // Student specific fields
     rollNumber: {
       type: String,

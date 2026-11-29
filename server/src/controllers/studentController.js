@@ -122,6 +122,44 @@ const updateStudentProfile = async (req, res) => {
 };
 
 /**
+ * @desc    Upload student profile photo
+ * @route   POST /api/student/profile/photo
+ * @access  Private (Student)
+ */
+const uploadStudentPhoto = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No photo file provided',
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const url = `/uploads/profiles/${req.file.filename}`;
+    user.profilePhoto = url;
+    await user.save();
+
+    const updatedUser = await User.findById(user._id).select('-password');
+    return res.status(200).json({
+      success: true,
+      message: 'Profile photo updated successfully',
+      url,
+      user: updatedUser,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to upload profile photo',
+    });
+  }
+};
+
+/**
  * @desc    Seed demo data for Student Dashboard (Room, Roommate, Mess, Notices, Expenses, Complaints)
  * @route   POST /api/student/seed-demo
  * @access  Private (Student)
@@ -325,5 +363,6 @@ const seedStudentDemoData = async (req, res) => {
 module.exports = {
   getStudentDashboard,
   updateStudentProfile,
+  uploadStudentPhoto,
   seedStudentDemoData,
 };

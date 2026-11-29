@@ -25,6 +25,18 @@ export const updateStudentProfileThunk = createAsyncThunk(
   }
 );
 
+export const uploadProfilePhotoThunk = createAsyncThunk(
+  'student/uploadProfilePhoto',
+  async (imageUri, { rejectWithValue }) => {
+    try {
+      const response = await studentApi.uploadProfilePhoto(imageUri);
+      return response.user;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 export const seedStudentDemoThunk = createAsyncThunk(
   'student/seedDemo',
   async (_, { dispatch, rejectWithValue }) => {
@@ -92,6 +104,18 @@ const studentSlice = createSlice({
       .addCase(updateStudentProfileThunk.rejected, (state, action) => {
         state.isUpdating = false;
         state.error = action.payload || 'Failed to update profile';
+      })
+      .addCase(uploadProfilePhotoThunk.pending, (state) => {
+        state.isUpdating = true;
+        state.error = null;
+      })
+      .addCase(uploadProfilePhotoThunk.fulfilled, (state, action) => {
+        state.isUpdating = false;
+        state.profile = action.payload;
+      })
+      .addCase(uploadProfilePhotoThunk.rejected, (state, action) => {
+        state.isUpdating = false;
+        state.error = action.payload || 'Failed to upload profile photo';
       })
       .addCase(seedStudentDemoThunk.pending, (state) => {
         state.isLoading = true;
