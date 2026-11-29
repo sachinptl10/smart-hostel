@@ -26,6 +26,11 @@ const getInitials = (name) => {
   return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
 };
 
+const normalizePhoneToTenDigits = (raw = '') => {
+  const digits = String(raw).replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+};
+
 const StudentProfileScreen = () => {
   const dispatch = useDispatch();
   const theme = useThemeColors();
@@ -36,12 +41,12 @@ const StudentProfileScreen = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(activeUser?.name || '');
-  const [phone, setPhone] = useState(activeUser?.phone || '');
+  const [phone, setPhone] = useState(normalizePhoneToTenDigits(activeUser?.phone));
 
   useEffect(() => {
     if (activeUser && !isEditing) {
       setName(activeUser.name || '');
-      setPhone(activeUser.phone || '');
+      setPhone(normalizePhoneToTenDigits(activeUser.phone));
     }
   }, [activeUser, isEditing]);
 
@@ -50,9 +55,17 @@ const StudentProfileScreen = () => {
       Alert.alert('Validation Error', 'Name cannot be empty');
       return;
     }
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (cleanPhone.length !== 10) {
+      Alert.alert(
+        'Validation Error',
+        'Please enter a valid 10-digit phone number.'
+      );
+      return;
+    }
     try {
       await dispatch(
-        updateStudentProfileThunk({ name: name.trim(), phone: phone.trim() })
+        updateStudentProfileThunk({ name: name.trim(), phone: cleanPhone })
       ).unwrap();
       setIsEditing(false);
       Alert.alert('Success', 'Your profile has been updated.');
@@ -131,11 +144,14 @@ const StudentProfileScreen = () => {
               iconName="person-outline"
             />
             <CustomInput
-              label="Phone Number"
+              label="Phone Number (10 digits)"
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(txt) => setPhone(txt.replace(/\D/g, '').slice(0, 10))}
+              placeholder="e.g. 9876543210"
               iconName="call-outline"
-              keyboardType="phone-pad"
+              keyboardType="number-pad"
+              maxLength={10}
+              helperText={`${phone.length}/10 digits`}
             />
             <View style={styles.editActions}>
               <CustomButton
@@ -144,7 +160,7 @@ const StudentProfileScreen = () => {
                 onPress={() => {
                   setIsEditing(false);
                   setName(activeUser?.name || '');
-                  setPhone(activeUser?.phone || '');
+                  setPhone(normalizePhoneToTenDigits(activeUser?.phone));
                 }}
                 style={{ flex: 1 }}
               />
