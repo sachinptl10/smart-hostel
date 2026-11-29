@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,11 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography } from '../constants/colors';
+import { colors, typography, useThemeColors } from '../constants/colors';
 import {
   fetchAttendanceOverview,
   markAttendanceThunk,
@@ -24,9 +26,18 @@ import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import CustomInput from '../components/common/CustomInput';
 import CustomButton from '../components/common/CustomButton';
+import AnimatedPressable from '../components/common/AnimatedPressable';
 
-const AttendanceScreen = ({ navigation }) => {
+const getLocalDateStr = (d = new Date()) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const AttendanceScreen = ({ navigation, route }) => {
   const dispatch = useDispatch();
+  const theme = useThemeColors();
   const { role } = useSelector((state) => state.auth);
   const {
     selectedDate,
@@ -42,19 +53,33 @@ const AttendanceScreen = ({ navigation }) => {
   const isAdmin = role === 'admin';
   const canGoBack = navigation && navigation.canGoBack && navigation.canGoBack();
 
-  const [activeTab, setActiveTab] = useState('daily'); // 'daily' | 'history' | 'leaves'
+  const [activeTab, setActiveTab] = useState(
+    route?.params?.initialTab || 'daily'
+  ); // 'daily' | 'history' | 'leaves'
 
   // Leave Request Modal
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateStr();
   const [fromDate, setFromDate] = useState(todayStr);
   const [toDate, setToDate] = useState(todayStr);
   const [destination, setDestination] = useState('');
   const [reason, setReason] = useState('');
 
   useEffect(() => {
-    dispatch(fetchAttendanceOverview());
-  }, [dispatch]);
+    if (route?.params?.initialTab) {
+      setActiveTab(route.params.initialTab);
+    }
+  }, [route?.params?.initialTab]);
+
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(fetchAttendanceOverview());
+    }, [dispatch])
+  );
+
+  const pendingLeavesCount = leaveRequests.filter(
+    (l) => l.status === 'Pending'
+  ).length;
 
   const handleMarkStatus = async (studentId, status) => {
     try {
@@ -123,9 +148,12 @@ const AttendanceScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.background }]}
+      edges={['top', 'left', 'right']}
+    >
       <ScrollView
-        style={styles.container}
+        style={[styles.container, { backgroundColor: theme.background }]}
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
@@ -139,26 +167,42 @@ const AttendanceScreen = ({ navigation }) => {
         <View style={styles.headerRow}>
           {canGoBack ? (
             <TouchableOpacity
-              style={styles.backBtn}
+              style={[styles.backBtn, { backgroundColor: theme.surface }]}
               onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
             >
-              <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+              <Ionicons name="arrow-back" size={22} color={theme.textPrimary} />
             </TouchableOpacity>
           ) : null}
           <View style={{ flex: 1 }}>
-            <Text style={styles.screenTitle}>Attendance & Leaves</Text>
-            <Text style={styles.screenSub}>
+            <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
+              Attendance & Leaves
+            </Text>
+            <Text style={[styles.screenSub, { color: theme.textSecondary }]}>
               Date: {selectedDate} • {isAdmin ? 'Hostel Roster' : 'My Records'}
             </Text>
           </View>
         </View>
 
         {/* Segmented Control */}
-        <View style={styles.segmentContainer}>
+        <View
+          style={[
+            styles.segmentContainer,
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
           {[
             { key: 'daily', label: 'Daily', icon: 'today-outline' },
             { key: 'history', label: 'History', icon: 'time-outline' },
-            { key: 'leaves', label: 'Leaves', icon: 'calendar-outline' },
+            {
+              key: 'leaves',
+              label:
+                pendingLeavesCount > 0
+                  ? `Leaves (${pendingLeavesCount})`
+                  : 'Leaves',
+              icon: 'calendar-outline',
+            },
           ].map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -344,61 +388,141 @@ const AttendanceScreen = ({ navigation }) => {
         {/* TAB 3: LEAVE REQUESTS */}
         {activeTab === 'leaves' ? (
           <View>
-            <CustomButton
-              title="Request Leave / Outpass"
-              iconName="add-circle-outline"
-              onPress={() => setIsLeaveModalOpen(true)}
-              style={{ marginBottom: 12 }}
-            />
+            {!isAdmin ? (
+              <CustomButton
+                title="Request Leave / Outpass"
+                iconName="add-circle-outline"
+                onPress={() => setIsLeaveModalOpen(true)}
+                style={{ marginBottom: 12 }}
+              />
+            ) : null}
 
             {leaveRequests.length > 0 ? (
-              leaveRequests.map((lv) => (
-                <Card key={lv._id} style={{ marginVertical: 6 }}>
-                  <View style={styles.rosterTop}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.studentName}>{lv.destination}</Text>
-                      {lv.student?.name ? (
-                        <Text style={styles.studentMeta}>
-                          {lv.student.name} (Room {lv.student.roomNumber || 'N/A'})
+              leaveRequests.map((lv, idx) => (
+                <Animated.View
+                  key={lv._id}
+                  entering={FadeInDown.duration(260).delay(idx * 40)}
+                >
+                  <Card style={{ marginVertical: 6 }}>
+                    <View style={styles.rosterTop}>
+                      <View style={{ flex: 1, marginRight: 8 }}>
+                        <Text
+                          style={[
+                            styles.studentName,
+                            { color: theme.textPrimary },
+                          ]}
+                        >
+                          {lv.destination}
                         </Text>
-                      ) : null}
+                        {lv.student?.name ? (
+                          <Text
+                            style={[
+                              styles.studentMeta,
+                              { color: theme.textSecondary },
+                            ]}
+                          >
+                            {lv.student.name} (Room{' '}
+                            {lv.student.roomNumber || 'N/A'})
+                          </Text>
+                        ) : null}
+                      </View>
+                      <StatusBadge label={lv.status} />
                     </View>
-                    <StatusBadge label={lv.status} />
-                  </View>
 
-                  <Text style={styles.leaveDates}>
-                    {new Date(lv.fromDate).toLocaleDateString()} ➔{' '}
-                    {new Date(lv.toDate).toLocaleDateString()}
-                  </Text>
-                  <Text style={styles.leaveReason}>{lv.reason}</Text>
-
-                  {lv.adminRemarks ? (
-                    <Text style={styles.adminRemarks}>
-                      Warden Note: {lv.adminRemarks}
+                    <Text
+                      style={[styles.leaveDates, { color: theme.primary }]}
+                    >
+                      {new Date(lv.fromDate).toLocaleDateString()} ➔{' '}
+                      {new Date(lv.toDate).toLocaleDateString()}
                     </Text>
-                  ) : null}
+                    <Text
+                      style={[
+                        styles.leaveReason,
+                        { color: theme.textSecondary },
+                      ]}
+                    >
+                      {lv.reason}
+                    </Text>
 
-                  {isAdmin && lv.status === 'Pending' ? (
-                    <View style={styles.leaveActionRow}>
-                      <TouchableOpacity
-                        style={styles.approveBtn}
-                        onPress={() => handleLeaveAction(lv._id, 'Approved')}
+                    {lv.status === 'Approved' ? (
+                      <View
+                        style={[
+                          styles.statusNoteBox,
+                          { backgroundColor: theme.successLight },
+                        ]}
                       >
-                        <Text style={styles.approveText}>Approve</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={styles.rejectBtn}
-                        onPress={() => handleLeaveAction(lv._id, 'Rejected')}
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={16}
+                          color={theme.successText}
+                        />
+                        <Text
+                          style={[
+                            styles.statusNoteText,
+                            { color: theme.successText },
+                          ]}
+                        >
+                          {lv.adminRemarks || 'Approved by Hostel Warden'}
+                        </Text>
+                      </View>
+                    ) : lv.status === 'Rejected' ? (
+                      <View
+                        style={[
+                          styles.statusNoteBox,
+                          { backgroundColor: theme.dangerLight },
+                        ]}
                       >
-                        <Text style={styles.rejectText}>Reject</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ) : null}
-                </Card>
+                        <Ionicons
+                          name="close-circle"
+                          size={16}
+                          color={theme.dangerText}
+                        />
+                        <Text
+                          style={[
+                            styles.statusNoteText,
+                            { color: theme.dangerText },
+                          ]}
+                        >
+                          {lv.adminRemarks ||
+                            'Declined by Hostel Administration'}
+                        </Text>
+                      </View>
+                    ) : lv.adminRemarks ? (
+                      <Text style={styles.adminRemarks}>
+                        Warden Note: {lv.adminRemarks}
+                      </Text>
+                    ) : null}
+
+                    {isAdmin && lv.status === 'Pending' ? (
+                      <View style={styles.leaveActionRow}>
+                        <AnimatedPressable
+                          containerStyle={{ flex: 1 }}
+                          style={styles.approveBtn}
+                          disabled={isSubmitting}
+                          onPress={() => handleLeaveAction(lv._id, 'Approved')}
+                          accessibilityLabel={`Approve leave for ${lv.student?.name || 'student'}`}
+                        >
+                          <Text style={styles.approveText}>Approve</Text>
+                        </AnimatedPressable>
+                        <AnimatedPressable
+                          containerStyle={{ flex: 1 }}
+                          style={styles.rejectBtn}
+                          disabled={isSubmitting}
+                          onPress={() => handleLeaveAction(lv._id, 'Rejected')}
+                          accessibilityLabel={`Reject leave for ${lv.student?.name || 'student'}`}
+                        >
+                          <Text style={styles.rejectText}>Reject</Text>
+                        </AnimatedPressable>
+                      </View>
+                    ) : null}
+                  </Card>
+                </Animated.View>
               ))
             ) : (
               <Card>
-                <Text style={styles.emptyText}>No leave requests found.</Text>
+                <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+                  No leave requests found.
+                </Text>
               </Card>
             )}
           </View>
@@ -679,28 +803,46 @@ const styles = StyleSheet.create({
   approveBtn: {
     flex: 1,
     backgroundColor: colors.success,
-    paddingVertical: 9,
+    paddingVertical: 10,
+    minHeight: 44,
     borderRadius: 10,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   approveText: {
     color: '#FFFFFF',
     fontWeight: typography.fontWeights.semibold,
-    fontSize: 12,
+    fontSize: 13,
   },
   rejectBtn: {
     flex: 1,
     backgroundColor: colors.dangerLight,
     borderWidth: 1,
     borderColor: '#FECACA',
-    paddingVertical: 9,
+    paddingVertical: 10,
+    minHeight: 44,
     borderRadius: 10,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   rejectText: {
     color: colors.danger,
     fontWeight: typography.fontWeights.semibold,
+    fontSize: 13,
+  },
+  statusNoteBox: {
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statusNoteText: {
     fontSize: 12,
+    fontWeight: '600',
+    flex: 1,
   },
   emptyText: {
     textAlign: 'center',

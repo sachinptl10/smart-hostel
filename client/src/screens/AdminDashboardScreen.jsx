@@ -290,6 +290,68 @@ const AdminDashboardScreen = ({ navigation }) => {
           </AnimatedPressable>
         </Animated.View>
 
+        {metrics.pendingLeaves > 0 ? (
+          <Animated.View entering={FadeInDown.duration(300).delay(180)}>
+            <AnimatedPressable
+              onPress={() =>
+                navigation.navigate('Attendance', { initialTab: 'leaves' })
+              }
+              style={[
+                styles.reportBanner,
+                {
+                  backgroundColor: theme.warningLight,
+                  borderColor: theme.warning,
+                },
+                SHADOWS.soft,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`${metrics.pendingLeaves} pending leave requests, tap to review`}
+            >
+              <View style={styles.reportBannerLeft}>
+                <View
+                  style={[
+                    styles.reportIconWrap,
+                    { backgroundColor: 'rgba(245, 158, 11, 0.2)' },
+                  ]}
+                >
+                  <Ionicons
+                    name="calendar-outline"
+                    size={22}
+                    color={theme.warningText}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      styles.reportBannerTitle,
+                      { color: theme.textPrimary },
+                    ]}
+                  >
+                    {metrics.pendingLeaves} Pending Leave{' '}
+                    {metrics.pendingLeaves === 1 ? 'Request' : 'Requests'}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.reportBannerSub,
+                      { color: theme.textSecondary },
+                    ]}
+                  >
+                    Tap to approve or decline student outpass
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={[
+                  styles.reportActionPill,
+                  { backgroundColor: theme.warning },
+                ]}
+              >
+                <Text style={styles.reportActionText}>Review</Text>
+              </View>
+            </AnimatedPressable>
+          </Animated.View>
+        ) : null}
+
         {/* Damaged Assets Needing Replacement */}
         <SectionHeader
           title="Damaged Assets"

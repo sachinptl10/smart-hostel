@@ -193,7 +193,7 @@ const StudentOverviewScreen = ({ navigation }) => {
         navigation.navigate('Dues');
         break;
       case 'leave':
-        navigation.navigate('StudentAttendance');
+        navigation.navigate('StudentAttendance', { initialTab: 'leaves' });
         break;
       case 'visitors':
         Alert.alert('Visitors', 'Visitor pass registration will be available soon.');

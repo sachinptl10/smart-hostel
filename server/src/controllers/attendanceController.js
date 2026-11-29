@@ -2,7 +2,14 @@ const Attendance = require('../models/Attendance');
 const LeaveRequest = require('../models/LeaveRequest');
 const User = require('../models/User');
 
-const getTodayDateStr = () => new Date().toISOString().split('T')[0];
+const formatLocalDate = (date = new Date()) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const getTodayDateStr = () => formatLocalDate(new Date());
 
 /**
  * @desc    Get daily attendance, attendance history & leave requests (role-scoped)
@@ -225,6 +232,33 @@ const updateLeaveStatus = async (req, res) => {
     leave.adminRemarks = adminRemarks.trim();
     leave.reviewedBy = req.user._id;
     await leave.save();
+
+    // If approved, mark Attendance as 'On Leave' for each date in [fromDate, toDate]
+    if (status === 'Approved') {
+      const start = new Date(leave.fromDate);
+      const end = new Date(leave.toDate);
+      start.setHours(0, 0, 0, 0);
+      end.setHours(0, 0, 0, 0);
+
+      const cursor = new Date(start);
+      let safety = 0;
+      while (cursor <= end && safety < 60) {
+        const dateStr = formatLocalDate(cursor);
+        await Attendance.findOneAndUpdate(
+          { student: leave.student, date: dateStr },
+          {
+            student: leave.student,
+            date: dateStr,
+            status: 'On Leave',
+            remarks: `Approved Leave: ${leave.destination}`,
+            markedBy: req.user._id,
+          },
+          { upsert: true, new: true, runValidators: true }
+        );
+        cursor.setDate(cursor.getDate() + 1);
+        safety += 1;
+      }
+    }
 
     const populated = await LeaveRequest.findById(leave._id).populate(
       'student',
