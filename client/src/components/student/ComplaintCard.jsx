@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPE_SCALE.subhead,
+    fontWeight: '800',
     flex: 1,
   },
   statusPill: {

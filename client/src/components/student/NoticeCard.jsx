@@ -80,8 +80,8 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: RADII.md,
     borderWidth: 1,
-    padding: SPACING.md,
-    marginBottom: SPACING.sm,
+    padding: SPACING.sm,
+    marginBottom: SPACING.xs,
     minHeight: 44,
   },
   topRow: {
@@ -122,11 +122,15 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   title: {
-    ...TYPE_SCALE.subhead,
-    marginBottom: 4,
+    fontSize: 14,
+    lineHeight: 19,
+    fontWeight: '600',
+    marginBottom: 2,
   },
   body: {
-    ...TYPE_SCALE.body,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '400',
   },
 });
 
