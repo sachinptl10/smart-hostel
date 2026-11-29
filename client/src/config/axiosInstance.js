@@ -3,38 +3,21 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Dynamically resolve API URL: EXPO_PUBLIC_API_URL (for EAS/Render builds) -> Expo Go LAN IP -> fallback
+const RENDER_API_URL = 'https://smart-hostel-9hf6.onrender.com/api';
+
+// Resolve API URL: EXPO_PUBLIC_API_URL override -> Live Render backend
 const getApiBaseUrl = () => {
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL;
   }
-
-  if (Platform.OS === 'web') {
-    return 'http://localhost:5000/api';
-  }
-
-  const hostUri =
-    Constants.expoConfig?.hostUri ||
-    Constants.manifest2?.extra?.expoGo?.debuggerHost ||
-    Constants.manifest?.debuggerHost;
-
-  if (hostUri) {
-    const lanIp = hostUri.split(':')[0];
-    return `http://${lanIp}:5000/api`;
-  }
-
-  return Platform.select({
-    android: 'http://192.168.1.189:5000/api',
-    ios: 'http://192.168.1.189:5000/api',
-    default: 'http://localhost:5000/api',
-  });
+  return RENDER_API_URL;
 };
 
 export const BASE_API_URL = getApiBaseUrl();
 
 const axiosInstance = axios.create({
   baseURL: BASE_API_URL,
-  timeout: 10000,
+  timeout: 45000, // Allow Render free-tier cold start wake-up
   headers: {
     'Content-Type': 'application/json',
   },
