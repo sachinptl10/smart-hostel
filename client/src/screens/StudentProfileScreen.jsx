@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
@@ -31,11 +39,11 @@ const StudentProfileScreen = () => {
   const [phone, setPhone] = useState(activeUser?.phone || '');
 
   useEffect(() => {
-    if (activeUser) {
+    if (activeUser && !isEditing) {
       setName(activeUser.name || '');
       setPhone(activeUser.phone || '');
     }
-  }, [activeUser]);
+  }, [activeUser, isEditing]);
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -58,11 +66,16 @@ const StudentProfileScreen = () => {
       style={[styles.safeArea, { backgroundColor: theme.background }]}
       edges={['top', 'left', 'right']}
     >
-      <ScrollView
-        style={[styles.container, { backgroundColor: theme.background }]}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
+        <ScrollView
+          style={[styles.container, { backgroundColor: theme.background }]}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
         <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
           Student Profile
         </Text>
@@ -180,7 +193,8 @@ const StudentProfileScreen = () => {
             style={styles.logoutBtn}
           />
         </Animated.View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

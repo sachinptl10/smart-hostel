@@ -8,6 +8,8 @@ import {
   Modal,
   RefreshControl,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -536,23 +538,85 @@ const AttendanceScreen = ({ navigation, route }) => {
         transparent
         onRequestClose={() => setIsLeaveModalOpen(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <View
+            style={[styles.modalCard, { backgroundColor: theme.surface }]}
+          >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Request Leave / Outpass</Text>
-              <TouchableOpacity onPress={() => setIsLeaveModalOpen(false)}>
-                <Ionicons name="close" size={24} color={colors.textPrimary} />
+              <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>
+                Request Leave / Outpass
+              </Text>
+              <TouchableOpacity
+                onPress={() => setIsLeaveModalOpen(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Close leave request modal"
+              >
+                <Ionicons name="close" size={24} color={theme.textPrimary} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              {/* Quick Date Presets */}
+              <Text
+                style={[styles.presetLabel, { color: theme.textSecondary }]}
+              >
+                Quick Select Duration
+              </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.presetRow}
+              >
+                {[
+                  { label: 'Today Only', startOffset: 0, days: 0 },
+                  { label: 'Tomorrow', startOffset: 1, days: 0 },
+                  { label: '2 Days', startOffset: 0, days: 1 },
+                  { label: '3 Days', startOffset: 0, days: 2 },
+                  { label: '1 Week', startOffset: 0, days: 6 },
+                ].map((preset) => (
+                  <TouchableOpacity
+                    key={preset.label}
+                    style={[
+                      styles.presetChip,
+                      {
+                        backgroundColor: theme.accentLight,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                    onPress={() => {
+                      const s = new Date();
+                      s.setDate(s.getDate() + preset.startOffset);
+                      const e = new Date(s);
+                      e.setDate(s.getDate() + preset.days);
+                      setFromDate(getLocalDateStr(s));
+                      setToDate(getLocalDateStr(e));
+                    }}
+                  >
+                    <Text
+                      style={[styles.presetChipText, { color: theme.primary }]}
+                    >
+                      {preset.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+
               <View style={styles.twoCol}>
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <CustomInput
                     label="From Date (YYYY-MM-DD)"
                     value={fromDate}
                     onChangeText={setFromDate}
-                    placeholder="2026-11-28"
+                    placeholder="2026-11-30"
+                    keyboardType="numbers-and-punctuation"
+                    autoCapitalize="none"
                   />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -560,7 +624,9 @@ const AttendanceScreen = ({ navigation, route }) => {
                     label="To Date (YYYY-MM-DD)"
                     value={toDate}
                     onChangeText={setToDate}
-                    placeholder="2026-11-30"
+                    placeholder="2026-12-02"
+                    keyboardType="numbers-and-punctuation"
+                    autoCapitalize="none"
                   />
                 </View>
               </View>
@@ -570,6 +636,7 @@ const AttendanceScreen = ({ navigation, route }) => {
                 value={destination}
                 onChangeText={setDestination}
                 placeholder="e.g. Home - Ahmedabad"
+                autoCapitalize="words"
               />
 
               <CustomInput
@@ -577,6 +644,7 @@ const AttendanceScreen = ({ navigation, route }) => {
                 value={reason}
                 onChangeText={setReason}
                 placeholder="e.g. Family wedding"
+                autoCapitalize="sentences"
                 multiline
               />
 
@@ -584,11 +652,11 @@ const AttendanceScreen = ({ navigation, route }) => {
                 title="Submit Leave Request"
                 onPress={handleSubmitLeave}
                 loading={isSubmitting}
-                style={{ marginTop: 8 }}
+                style={{ marginTop: 8, marginBottom: 12 }}
               />
             </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -875,6 +943,25 @@ const styles = StyleSheet.create({
   },
   twoCol: {
     flexDirection: 'row',
+  },
+  presetLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+  presetRow: {
+    gap: 8,
+    paddingBottom: 12,
+  },
+  presetChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  presetChipText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
 

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,11 +21,13 @@ const CustomInput = ({
   autoCapitalize = 'none',
   error,
   editable = true,
+  multiline = false,
   helperText,
   style,
   ...rest
 }) => {
   const theme = useThemeColors();
+  const inputRef = useRef(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -37,9 +40,15 @@ const CustomInput = ({
           {label}
         </Text>
       ) : null}
-      <View
+      <Pressable
+        onPress={() => {
+          if (editable) {
+            inputRef.current?.focus();
+          }
+        }}
         style={[
           styles.inputWrapper,
+          multiline && styles.multilineWrapper,
           {
             backgroundColor: editable ? theme.surface : theme.surfaceAlt,
             borderColor: error
@@ -62,12 +71,17 @@ const CustomInput = ({
                 ? theme.primary
                 : theme.textSecondary
             }
-            style={styles.leftIcon}
+            style={[styles.leftIcon, multiline && { marginTop: 12 }]}
           />
         ) : null}
 
         <TextInput
-          style={[styles.input, { color: theme.textPrimary }]}
+          ref={inputRef}
+          style={[
+            styles.input,
+            multiline && styles.multilineInput,
+            { color: theme.textPrimary },
+          ]}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
@@ -76,6 +90,8 @@ const CustomInput = ({
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           editable={editable}
+          multiline={multiline}
+          textAlignVertical={multiline ? 'top' : 'center'}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           {...rest}
@@ -90,11 +106,11 @@ const CustomInput = ({
             <Ionicons
               name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}
               size={20}
-              color={colors.textSecondary}
+              color={theme.textSecondary}
             />
           </TouchableOpacity>
         ) : null}
-      </View>
+      </Pressable>
 
       {error ? (
         <Text style={styles.errorText}>{error}</Text>
@@ -124,11 +140,15 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: 12,
-    height: 50,
+    minHeight: 50,
+  },
+  multilineWrapper: {
+    minHeight: 92,
+    alignItems: 'flex-start',
+    paddingVertical: 10,
   },
   focusedInputWrapper: {
     borderColor: colors.primaryLight,
-    backgroundColor: '#FFFFFF',
     shadowColor: colors.primaryLight,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -148,9 +168,13 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    height: '100%',
+    minHeight: 46,
     color: colors.textPrimary,
     fontSize: typography.fontSizes.md,
+  },
+  multilineInput: {
+    minHeight: 72,
+    paddingTop: 2,
   },
   eyeIcon: {
     padding: 6,
