@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/hero-banner.svg" alt="Smart Hostel Management System Animated Banner" width="100%" />
+  <img src="./docs/hero-banner.gif" alt="Smart Hostel Management System Animated Banner" width="100%" />
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@ A full-stack, cross-platform **Smart Hostel Management System** built with **Rea
 ## Animated Rooms & Student Residents Showcase
 
 <p align="center">
-  <img src="./docs/student-rooms.svg" alt="Animated Hostel Rooms and Student Characters" width="100%" />
+  <img src="./docs/student-rooms.gif" alt="Animated Hostel Rooms and Student Characters" width="100%" />
 </p>
 
 ---
